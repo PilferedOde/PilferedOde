@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Half-Century — PilferedOde Studio Lab</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #07090d;
@@ -13,6 +13,7 @@
       overflow: hidden;
       height: 100vh;
       width: 100vw;
+      touch-action: none;
     }
     #globe-canvas {
       position: absolute;
@@ -31,22 +32,27 @@
       top: 16px;
       left: 16px;
       z-index: 20;
-      width: 368px;
+      width: 196px;
       max-height: calc(100vh - 32px);
       overflow-y: auto;
       background: rgba(11, 16, 24, 0.90);
       border: 1px solid rgba(56, 212, 255, 0.45);
       border-radius: 12px;
-      padding: 13px 15px 15px;
+      padding: 10px 11px 11px;
       backdrop-filter: blur(12px);
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 18px rgba(56, 212, 255, 0.12);
+      transition: width 0.22s ease;
+    }
+    .master-panel.lab-open {
+      width: 368px;
+      padding: 13px 15px 15px;
     }
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 9px;
+      gap: 6px;
+      padding-bottom: 7px;
       border-bottom: 1px solid rgba(56, 212, 255, 0.18);
     }
     .title-counter-row {
@@ -54,7 +60,7 @@
       align-items: baseline;
       justify-content: space-between;
       width: 100%;
-      gap: 10px;
+      gap: 6px;
       cursor: pointer;
     }
     .title-count-wrap {
@@ -63,43 +69,44 @@
       gap: 1px;
     }
     .title-count-total {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 400;
       color: #c9d1d9;
       margin-left: 1px;
     }
+    .master-panel.lab-open .title-count-total {
+      font-size: 13px;
+    }
     .panel-title {
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.02em;
       color: #f4f8fc;
       line-height: 1.15;
     }
-    .title-count {
+    .master-panel.lab-open .panel-title {
       font-size: 18px;
+    }
+    .title-count {
+      font-size: 14px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: #eaff00;
       text-shadow: 0 0 10px rgba(234, 255, 0, 0.35);
       line-height: 1.15;
     }
-    .collapse-btn {
-      background: transparent;
-      border: none;
-      color: #7dd3fc;
-      font-size: 12px;
-      padding: 2px 6px;
-      cursor: pointer;
+    .master-panel.lab-open .title-count {
+      font-size: 18px;
     }
     .stop-scrubber-wrap {
-      margin-top: 9px;
-      margin-bottom: 11px;
+      margin-top: 8px;
+      margin-bottom: 9px;
     }
     input[type="range"].yellow-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: rgba(56, 212, 255, 0.55);
       box-shadow: 0 0 8px rgba(56, 212, 255, 0.25);
@@ -109,8 +116,8 @@
     input[type="range"].yellow-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: #eaff00;
       border: 2px solid #12161f;
@@ -118,8 +125,8 @@
       cursor: pointer;
     }
     input[type="range"].yellow-slider::-moz-range-thumb {
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: #eaff00;
       border: 2px solid #12161f;
@@ -128,24 +135,37 @@
     }
     .btn-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+    .master-panel.lab-open .btn-row {
       gap: 7px;
       margin-bottom: 9px;
     }
     button.tron-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
       background: rgba(56, 212, 255, 0.10);
       color: #e6f7ff;
       border: 1px solid rgba(56, 212, 255, 0.45);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px;
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+    .master-panel.lab-open button.tron-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+      flex: 0 0 auto;
     }
     button.tron-btn:hover {
       background: rgba(56, 212, 255, 0.22);
@@ -159,6 +179,12 @@
     }
     button.tron-primary:hover {
       background: rgba(56, 212, 255, 0.40);
+    }
+    button.tron-active {
+      background: rgba(234, 255, 0, 0.20);
+      border-color: #eaff00;
+      color: #eaff00;
+      box-shadow: 0 0 10px rgba(234, 255, 0, 0.25);
     }
     .toggles-row {
       display: flex;
@@ -181,7 +207,7 @@
       accent-color: #38d4ff;
       cursor: pointer;
     }
-    .studio-lab { display: none; }
+    .studio-lab { display: none; margin-top: 8px; }
     .studio-lab.open { display: block; }
     .lab-header {
       display: flex;
@@ -338,7 +364,8 @@
       color: #8b949e;
     }
     @media (max-width: 720px) {
-      .master-panel { width: calc(100vw - 24px); top: 12px; left: 12px; }
+      .master-panel { width: 196px; top: 12px; left: 12px; }
+      .master-panel.lab-open { width: calc(100vw - 24px); }
       .stop-card { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; }
     }
   </style>
@@ -361,6 +388,7 @@
         <span id="play-label">Pause</span>
       </button>
       <button class="tron-btn" id="btn-reset">Reset</button>
+      <button class="tron-btn" id="btn-static">Static</button>
     </div>
     <div class="studio-lab" id="studio-lab">
       <div class="lab-header">
@@ -410,29 +438,48 @@
   </div>
   <div class="stop-card" id="stop-card">
     <div class="badge-row">
-      <span class="badge-num" id="card-num">STANDBY</span>
-      <span id="card-date" style="display: none;">SE Asia View</span>
+      <span class="badge-num" id="card-num">LOCALE #01</span>
+      <span id="card-date" style="display: none;">1974-05-26</span>
     </div>
     <div class="country" id="card-country">Philippines</div>
     <div class="cities" id="card-cities">Manila &middot; Southeast Asia</div>
-    <div class="hint">Drag to spin &middot; Scroll/pinch to zoom</div>
+    <div class="hint">Tap globe to pause &middot; Drag to spin &middot; Pinch to zoom</div>
   </div>
   <script>
-    const ALL_STOPS = [{"Count":1,"Country/Distinctive Region":"Philippines","Date":"1974-05-26","Year":1974,"Cities":"Manila","Latitude":14.5995,"Longitude":120.9842},{"Count":2,"Country/Distinctive Region":"United States","Date":"1975-08-01","Year":1975,"Cities":"Varies","Latitude":40.6936,"Longitude":-89.589},{"Count":3,"Country/Distinctive Region":"Canada","Date":"2003-03-09","Year":2003,"Cities":"Toronto, Quebec City, Vancouver, Ottawa","Latitude":43.6532,"Longitude":-79.3832},{"Count":4,"Country/Distinctive Region":"Mexico","Date":"2005-03-25","Year":2005,"Cities":"Cabo San Lucas, Matamoros","Latitude":22.8905,"Longitude":-109.9167},{"Count":5,"Country/Distinctive Region":"Italy","Date":"2007-02-13","Year":2007,"Cities":"Lecco, Milan, Venice, Florence, Pisa, Rome","Latitude":41.9028,"Longitude":12.4964},{"Count":6,"Country/Distinctive Region":"Switzerland","Date":"2007-02-15","Year":2007,"Cities":"Lugano, Zurich","Latitude":47.3769,"Longitude":8.5417},{"Count":7,"Country/Distinctive Region":"Belgium","Date":"2007-03-22","Year":2007,"Cities":"Ghent, Bruges","Latitude":51.2093,"Longitude":3.2247},{"Count":8,"Country/Distinctive Region":"Netherlands","Date":"2007-03-24","Year":2007,"Cities":"Amsterdam","Latitude":52.3676,"Longitude":4.9041},{"Count":9,"Country/Distinctive Region":"Hawaii","Date":"2007-05-29","Year":2007,"Cities":"Kapaa, Big Island","Latitude":22.0881,"Longitude":-159.3374},{"Count":10,"Country/Distinctive Region":"China","Date":"2007-09-01","Year":2007,"Cities":"Great Wall, Zhouzhuang, Beijing, Shanghai","Latitude":39.9042,"Longitude":116.4074},{"Count":11,"Country/Distinctive Region":"Hong Kong","Date":"2007-09-08","Year":2007,"Cities":"Hong Kong","Latitude":22.3193,"Longitude":114.1694},{"Count":12,"Country/Distinctive Region":"France","Date":"2008-05-15","Year":2008,"Cities":"Paris","Latitude":48.8566,"Longitude":2.3522},{"Count":13,"Country/Distinctive Region":"Spain","Date":"2008-05-20","Year":2008,"Cities":"Barcelona, Madrid","Latitude":41.3874,"Longitude":2.1686},{"Count":14,"Country/Distinctive Region":"Portugal","Date":"2008-05-27","Year":2008,"Cities":"Lisbon, Sintra","Latitude":38.7223,"Longitude":-9.1393},{"Count":15,"Country/Distinctive Region":"Ireland","Date":"2008-12-30","Year":2008,"Cities":"Dublin, Wicklow Mountains","Latitude":53.3498,"Longitude":-6.2603},{"Count":16,"Country/Distinctive Region":"Northern Ireland","Date":"2009-01-02","Year":2009,"Cities":"Belfast","Latitude":54.5973,"Longitude":-5.9301},{"Count":17,"Country/Distinctive Region":"Vatican City","Date":"2009-02-15","Year":2009,"Cities":"Vatican City","Latitude":41.9029,"Longitude":12.4534},{"Count":18,"Country/Distinctive Region":"England","Date":"2011-01-02","Year":2011,"Cities":"Liverpool","Latitude":53.4084,"Longitude":-2.9916},{"Count":19,"Country/Distinctive Region":"Isle of Man","Date":"2011-01-02","Year":2011,"Cities":"Douglas","Latitude":54.15,"Longitude":-4.4833},{"Count":20,"Country/Distinctive Region":"Wales","Date":"2011-01-03","Year":2011,"Cities":"Conwy","Latitude":53.2809,"Longitude":-3.8294},{"Count":21,"Country/Distinctive Region":"Czech Republic","Date":"2011-08-28","Year":2011,"Cities":"Prague","Latitude":50.0755,"Longitude":14.4378},{"Count":22,"Country/Distinctive Region":"Austria","Date":"2011-08-31","Year":2011,"Cities":"Vienna","Latitude":48.2082,"Longitude":16.3738},{"Count":23,"Country/Distinctive Region":"Slovakia","Date":"2011-09-02","Year":2011,"Cities":"Bratislava","Latitude":48.1486,"Longitude":17.1077},{"Count":24,"Country/Distinctive Region":"Hungary","Date":"2011-09-04","Year":2011,"Cities":"Budapest","Latitude":47.4979,"Longitude":19.0402},{"Count":25,"Country/Distinctive Region":"St. Maarten","Date":"2011-11-28","Year":2011,"Cities":"St. Maarten","Latitude":18.0425,"Longitude":-63.0548},{"Count":26,"Country/Distinctive Region":"St. Kitts and Nevis","Date":"2011-11-29","Year":2011,"Cities":"St. Kitts and Nevis","Latitude":17.3026,"Longitude":-62.7177},{"Count":27,"Country/Distinctive Region":"Puerto Rico","Date":"2011-11-30","Year":2011,"Cities":"San Juan","Latitude":18.4655,"Longitude":-66.1057},{"Count":28,"Country/Distinctive Region":"Haiti","Date":"2011-12-01","Year":2011,"Cities":"Private Beach","Latitude":19.77,"Longitude":-72.2464},{"Count":29,"Country/Distinctive Region":"Scotland","Date":"2011-12-30","Year":2011,"Cities":"Edinburgh","Latitude":55.9533,"Longitude":-3.1883},{"Count":30,"Country/Distinctive Region":"Serbia","Date":"2012-05-10","Year":2012,"Cities":"Belgrade","Latitude":44.7866,"Longitude":20.4489},{"Count":31,"Country/Distinctive Region":"Croatia","Date":"2012-05-11","Year":2012,"Cities":"Zagreb","Latitude":45.815,"Longitude":15.9819},{"Count":32,"Country/Distinctive Region":"Slovenia","Date":"2012-05-12","Year":2012,"Cities":"Ljubljana","Latitude":46.0569,"Longitude":14.5058},{"Count":33,"Country/Distinctive Region":"Russia","Date":"2013-03-24","Year":2013,"Cities":"Moscow","Latitude":55.7558,"Longitude":37.6173},{"Count":34,"Country/Distinctive Region":"Ukraine","Date":"2013-03-26","Year":2013,"Cities":"Kyiv","Latitude":50.4501,"Longitude":30.5234},{"Count":35,"Country/Distinctive Region":"Poland","Date":"2013-03-29","Year":2013,"Cities":"Warsaw","Latitude":52.2297,"Longitude":21.0122},{"Count":36,"Country/Distinctive Region":"Singapore","Date":"2013-05-22","Year":2013,"Cities":"Singapore","Latitude":1.3521,"Longitude":103.8198},{"Count":37,"Country/Distinctive Region":"Malaysia","Date":"2013-05-25","Year":2013,"Cities":"Kuala Lumpur, Penang Island","Latitude":3.139,"Longitude":101.6869},{"Count":38,"Country/Distinctive Region":"Thailand","Date":"2013-05-29","Year":2013,"Cities":"Bangkok","Latitude":13.7563,"Longitude":100.5018},{"Count":39,"Country/Distinctive Region":"Laos","Date":"2013-06-01","Year":2013,"Cities":"Luang Prabang","Latitude":19.8833,"Longitude":102.1347},{"Count":40,"Country/Distinctive Region":"Cambodia","Date":"2013-06-03","Year":2013,"Cities":"Angkor Wat, Siem Reap, Phnom Penh","Latitude":13.3633,"Longitude":103.8564},{"Count":41,"Country/Distinctive Region":"Vietnam","Date":"2013-06-07","Year":2013,"Cities":"Ho Chi Minh City, Mekong Delta, Hanoi, Ha Long Bay","Latitude":21.0278,"Longitude":105.8342},{"Count":42,"Country/Distinctive Region":"US Virgin Islands","Date":"2014-04-02","Year":2014,"Cities":"St. Thomas","Latitude":18.3381,"Longitude":-64.8941},{"Count":43,"Country/Distinctive Region":"British Virgin Islands","Date":"2014-04-05","Year":2014,"Cities":"Various Islands","Latitude":18.4207,"Longitude":-64.64},{"Count":44,"Country/Distinctive Region":"Alaska","Date":"2016-07-02","Year":2016,"Cities":"Kodiak, Anchorage, Fairbanks, Denali, various others","Latitude":61.2181,"Longitude":-149.9003},{"Count":45,"Country/Distinctive Region":"Aruba","Date":"2017-01-22","Year":2017,"Cities":"Oranjestad","Latitude":12.5092,"Longitude":-70.0086},{"Count":46,"Country/Distinctive Region":"Bonaire","Date":"2017-01-23","Year":2017,"Cities":"Kralendijk","Latitude":12.1443,"Longitude":-68.2655},{"Count":47,"Country/Distinctive Region":"Grenada","Date":"2017-01-24","Year":2017,"Cities":"St. George's","Latitude":12.0561,"Longitude":-61.7488},{"Count":48,"Country/Distinctive Region":"Dominica","Date":"2017-01-25","Year":2017,"Cities":"Dominica","Latitude":15.3092,"Longitude":-61.3794},{"Count":49,"Country/Distinctive Region":"Bahamas","Date":"2017-01-28","Year":2017,"Cities":"Eleuthera","Latitude":25.1,"Longitude":-76.15},{"Count":50,"Country/Distinctive Region":"Jamaica","Date":"2022-12-30","Year":2022,"Cities":"Montego Bay","Latitude":18.4762,"Longitude":-77.8939}];
+    const ALL_STOPS = [{"Count":1,"Country/Distinctive Region":"Philippines","Date":"1974-05-26","Year":1974,"Cities":"Manila","Latitude":14.5995,"Longitude":120.9842},{"Count":2,"Country/Distinctive Region":"United States","Date":"1975-08-01","Year":1975,"Cities":"Varies","Latitude":40.6936,"Longitude":-89.589},{"Count":3,"Country/Distinctive Region":"Canada","Date":"2003-03-09","Year":2003,"Cities":"Toronto, Quebec City, Vancouver, Ottawa","Latitude":43.6532,"Longitude":-79.3832},{"Count":4,"Country/Distinctive Region":"Mexico","Date":"2005-03-25","Year":2005,"Cities":"Cabo San Lucas, Matamoros","Latitude":22.8905,"Longitude":-109.9167},{"Count":5,"Country/Distinctive Region":"Italy","Date":"2007-02-13","Year":2007,"Cities":"Lecco, Milan, Venice, Florence, Pisa, Rome","Latitude":41.9028,"Longitude":12.4964},{"Count":6,"Country/Distinctive Region":"Switzerland","Date":"2007-02-15","Year":2007,"Cities":"Lugano, Zurich","Latitude":47.3769,"Longitude":8.5417},{"Count":7,"Country/Distinctive Region":"Belgium","Date":"2007-03-22","Year":2007,"Cities":"Ghent, Bruges","Latitude":51.2093,"Longitude":3.2247},{"Count":8,"Country/Distinctive Region":"Netherlands","Date":"2007-03-24","Year":2007,"Cities":"Amsterdam","Latitude":52.3676,"Longitude":4.9041},{"Count":9,"Country/Distinctive Region":"Hawaii","Date":"2007-05-29","Year":2007,"Cities":"Kapaa, Big Island","Latitude":22.0881,"Longitude":-159.3374},{"Count":10,"Country/Distinctive Region":"China","Date":"2007-09-01","Year":2007,"Cities":"Great Wall, Zhouzhuang, Beijing, Shanghai","Latitude":39.9042,"Longitude":116.4074},{"Count":11,"Country/Distinctive Region":"Hong Kong","Date":"2007-09-08","Year":2007,"Cities":"Hong Kong","Latitude":22.3193,"Longitude":114.1694},{"Count":12,"Country/Distinctive Region":"France","Date":"2008-05-15","Year":2008,"Cities":"Paris","Latitude":48.8566,"Longitude":2.3522},{"Count":13,"Country/Distinctive Region":"Spain","Date":"2008-05-20","Year":2008,"Cities":"Barcelona, Madrid","Latitude":41.3874,"Longitude":2.1686},{"Count":14,"Country/Distinctive Region":"Portugal","Date":"2008-05-27","Year":2008,"Cities":"Lisbon, Sintra","Latitude":38.7223,"Longitude":-9.1393},{"Count":15,"Country/Distinctive Region":"Ireland","Date":"2008-12-30","Year":2008,"Cities":"Dublin, Wicklow Mountains","Latitude":53.3498,"Longitude":-6.2603},{"Count":16,"Country/Distinctive Region":"Northern Ireland","Date":"2009-01-02","Year":2009,"Cities":"Belfast","Latitude":54.5973,"Longitude":-5.9301},{"Count":17,"Country/Distinctive Region":"Vatican City","Date":"2009-02-15","Year":2009,"Cities":"Vatican City","Latitude":41.9029,"Longitude":12.4534},{"Count":18,"Country/Distinctive Region":"Scotland","Date":"2010-12-30","Year":2010,"Cities":"Edinburgh","Latitude":55.9533,"Longitude":-3.1883},{"Count":19,"Country/Distinctive Region":"England","Date":"2011-01-02","Year":2011,"Cities":"Liverpool","Latitude":53.4084,"Longitude":-2.9916},{"Count":20,"Country/Distinctive Region":"Isle of Man","Date":"2011-01-02","Year":2011,"Cities":"Douglas","Latitude":54.15,"Longitude":-4.4833},{"Count":21,"Country/Distinctive Region":"Wales","Date":"2011-01-03","Year":2011,"Cities":"Conwy","Latitude":53.2809,"Longitude":-3.8294},{"Count":22,"Country/Distinctive Region":"Czech Republic","Date":"2011-08-28","Year":2011,"Cities":"Prague","Latitude":50.0755,"Longitude":14.4378},{"Count":23,"Country/Distinctive Region":"Austria","Date":"2011-08-31","Year":2011,"Cities":"Vienna","Latitude":48.2082,"Longitude":16.3738},{"Count":24,"Country/Distinctive Region":"Slovakia","Date":"2011-09-02","Year":2011,"Cities":"Bratislava","Latitude":48.1486,"Longitude":17.1077},{"Count":25,"Country/Distinctive Region":"Hungary","Date":"2011-09-04","Year":2011,"Cities":"Budapest","Latitude":47.4979,"Longitude":19.0402},{"Count":26,"Country/Distinctive Region":"St. Maarten","Date":"2011-11-28","Year":2011,"Cities":"St. Maarten","Latitude":18.0425,"Longitude":-63.0548},{"Count":27,"Country/Distinctive Region":"St. Kitts and Nevis","Date":"2011-11-29","Year":2011,"Cities":"St. Kitts and Nevis","Latitude":17.3026,"Longitude":-62.7177},{"Count":28,"Country/Distinctive Region":"Puerto Rico","Date":"2011-11-30","Year":2011,"Cities":"San Juan","Latitude":18.4655,"Longitude":-66.1057},{"Count":29,"Country/Distinctive Region":"Haiti","Date":"2011-12-01","Year":2011,"Cities":"Private Beach","Latitude":19.77,"Longitude":-72.2464},{"Count":30,"Country/Distinctive Region":"Serbia","Date":"2012-05-10","Year":2012,"Cities":"Belgrade","Latitude":44.7866,"Longitude":20.4489},{"Count":31,"Country/Distinctive Region":"Croatia","Date":"2012-05-11","Year":2012,"Cities":"Zagreb","Latitude":45.815,"Longitude":15.9819},{"Count":32,"Country/Distinctive Region":"Slovenia","Date":"2012-05-12","Year":2012,"Cities":"Ljubljana","Latitude":46.0569,"Longitude":14.5058},{"Count":33,"Country/Distinctive Region":"Russia","Date":"2013-03-24","Year":2013,"Cities":"Moscow","Latitude":55.7558,"Longitude":37.6173},{"Count":34,"Country/Distinctive Region":"Ukraine","Date":"2013-03-26","Year":2013,"Cities":"Kyiv","Latitude":50.4501,"Longitude":30.5234},{"Count":35,"Country/Distinctive Region":"Poland","Date":"2013-03-29","Year":2013,"Cities":"Warsaw","Latitude":52.2297,"Longitude":21.0122},{"Count":36,"Country/Distinctive Region":"Singapore","Date":"2013-05-22","Year":2013,"Cities":"Singapore","Latitude":1.3521,"Longitude":103.8198},{"Count":37,"Country/Distinctive Region":"Malaysia","Date":"2013-05-25","Year":2013,"Cities":"Kuala Lumpur, Penang Island","Latitude":3.139,"Longitude":101.6869},{"Count":38,"Country/Distinctive Region":"Thailand","Date":"2013-05-29","Year":2013,"Cities":"Bangkok","Latitude":13.7563,"Longitude":100.5018},{"Count":39,"Country/Distinctive Region":"Laos","Date":"2013-06-01","Year":2013,"Cities":"Luang Prabang","Latitude":19.8833,"Longitude":102.1347},{"Count":40,"Country/Distinctive Region":"Cambodia","Date":"2013-06-03","Year":2013,"Cities":"Angkor Wat, Siem Reap, Phnom Penh","Latitude":13.3633,"Longitude":103.8564},{"Count":41,"Country/Distinctive Region":"Vietnam","Date":"2013-06-07","Year":2013,"Cities":"Ho Chi Minh City, Mekong Delta, Hanoi, Ha Long Bay","Latitude":21.0278,"Longitude":105.8342},{"Count":42,"Country/Distinctive Region":"US Virgin Islands","Date":"2014-04-02","Year":2014,"Cities":"St. Thomas","Latitude":18.3381,"Longitude":-64.8941},{"Count":43,"Country/Distinctive Region":"British Virgin Islands","Date":"2014-04-05","Year":2014,"Cities":"Various Islands","Latitude":18.4207,"Longitude":-64.64},{"Count":44,"Country/Distinctive Region":"Alaska","Date":"2016-07-02","Year":2016,"Cities":"Kodiak, Anchorage, Fairbanks, Denali, various others","Latitude":61.2181,"Longitude":-149.9003},{"Count":45,"Country/Distinctive Region":"Aruba","Date":"2017-01-22","Year":2017,"Cities":"Oranjestad","Latitude":12.5092,"Longitude":-70.0086},{"Count":46,"Country/Distinctive Region":"Bonaire","Date":"2017-01-23","Year":2017,"Cities":"Kralendijk","Latitude":12.1443,"Longitude":-68.2655},{"Count":47,"Country/Distinctive Region":"Grenada","Date":"2017-01-24","Year":2017,"Cities":"St. George's","Latitude":12.0561,"Longitude":-61.7488},{"Count":48,"Country/Distinctive Region":"Dominica","Date":"2017-01-25","Year":2017,"Cities":"Dominica","Latitude":15.3092,"Longitude":-61.3794},{"Count":49,"Country/Distinctive Region":"Bahamas","Date":"2017-01-28","Year":2017,"Cities":"Eleuthera","Latitude":25.1,"Longitude":-76.15},{"Count":50,"Country/Distinctive Region":"Jamaica","Date":"2022-12-30","Year":2022,"Cities":"Montego Bay","Latitude":18.4762,"Longitude":-77.8939}];
     const LANDMASSES = [[[-168, 65], [-162, 69], [-154, 71], [-141, 70], [-130, 70], [-115, 73], [-95, 72], [-82, 68], [-78, 62], [-64, 58], [-55, 51], [-60, 46], [-67, 45], [-71, 41], [-76, 35], [-81, 30], [-82, 25], [-89, 21], [-87, 16], [-83, 10], [-78, 8], [-85, 11], [-92, 15], [-97, 19], [-105, 20], [-110, 24], [-115, 31], [-122, 37], [-124, 43], [-125, 49], [-135, 56], [-148, 60], [-161, 55], [-166, 60]], [[-52, 60], [-43, 60], [-22, 70], [-18, 77], [-35, 82], [-58, 78], [-68, 74], [-56, 67]], [[-78, 9], [-72, 12], [-61, 10], [-50, 1], [-35, -6], [-39, -14], [-48, -24], [-53, -33], [-65, -42], [-68, -54], [-74, -52], [-73, -40], [-71, -30], [-70, -18], [-77, -12], [-81, -4], [-79, 2]], [[-6, 50], [1.7, 51], [1.5, 53], [-1.5, 55], [-3, 57], [-6, 58], [-5.5, 54]], [[-10, 51.5], [-6, 52], [-6, 55], [-9.5, 54.5]], [[-9, 37], [-9, 43], [-2, 43.5], [-4, 48], [2, 51], [8, 54], [10, 57], [5, 59], [11, 63], [18, 69], [28, 71], [41, 67], [58, 68], [60, 55], [48, 46], [37, 45], [29, 45], [28, 41], [24, 37], [20, 39], [16, 38], [12, 44], [14, 45.5], [8, 44], [3, 43], [-5, 36]], [[-17, 15], [-16, 27], [-6, 35], [10, 37], [12, 33], [25, 32], [32, 31], [37, 22], [43, 12], [51, 12], [41, -2], [40, -11], [35, -20], [32, -26], [28, -33], [18, -34], [15, -24], [12, -16], [9, 1], [3, 6], [-8, 5], [-13, 10]], [[28, 41], [36, 36], [35, 31], [44, 29], [56, 26], [59, 22], [50, 29], [48, 38], [60, 42], [60, 55], [70, 68], [90, 72], [115, 73], [140, 71], [168, 66], [162, 60], [142, 53], [135, 43], [129, 40], [126, 35], [122, 40], [118, 39], [121, 31], [114, 22], [108, 21], [109, 13], [104, 2], [100, 13], [97, 16], [92, 22], [88, 22], [80, 13], [77, 8], [72, 19], [66, 25], [56, 26], [48, 30], [36, 36]], [[130, 31], [136, 34], [140, 36], [141, 41], [145, 44], [139, 38], [132, 34]], [[120, 22], [122, 22], [121.5, 25], [120, 24]], [[120, 14], [122, 18], [125, 10], [122, 6], [119, 8]], [[96, 5], [105, -6], [114, -8], [120, -9], [131, -8], [140, -3], [134, -2], [115, 1], [104, 1]], [[167, -46], [174, -41], [178, -37], [173, -35], [170, -43]], [[114, -22], [122, -17], [130, -12], [136, -12], [142, -11], [146, -18], [153, -28], [150, -37], [140, -38], [131, -32], [115, -34], [113, -26]], [[-160.2, 22.2], [-159.3, 22.1], [-159.5, 21.8], [-160.1, 21.9]], [[-156.6, 20.9], [-155.9, 20.6], [-156.4, 20.5]], [[-156.0, 19.8], [-154.8, 19.5], [-155.6, 18.9], [-155.9, 19.3]]];
-    const COUNTRY_POLYS = {"1": [[[119.5, 18.5], [122.4, 18.4], [124.2, 13.5], [125.7, 9.8], [126.3, 6.2], [122.0, 5.5], [119.2, 9.8], [118.2, 11.8]]], "2": [[[-124.7, 48.4], [-117.0, 49.0], [-104.0, 49.0], [-95.1, 49.0], [-89.5, 48.0], [-84.5, 46.5], [-82.4, 43.2], [-79.0, 43.2], [-74.5, 45.0], [-71.0, 45.0], [-67.0, 45.1], [-67.8, 44.5], [-70.6, 41.5], [-74.0, 40.5], [-75.5, 38.8], [-76.3, 36.8], [-80.2, 25.2], [-81.8, 24.6], [-82.8, 27.8], [-85.0, 29.8], [-89.2, 29.2], [-93.8, 29.7], [-97.2, 26.0], [-99.5, 27.5], [-106.5, 31.8], [-111.0, 31.3], [-114.8, 32.5], [-117.2, 32.5], [-122.5, 37.8], [-124.4, 42.0]]], "3": [[[-141.0, 69.6], [-130.0, 70.0], [-115.0, 73.0], [-95.0, 72.0], [-82.0, 68.0], [-78.0, 62.0], [-64.0, 58.0], [-55.5, 51.5], [-60.0, 46.5], [-66.5, 45.1], [-71.0, 45.0], [-74.5, 45.0], [-79.0, 43.2], [-82.4, 43.2], [-84.5, 46.5], [-89.5, 48.0], [-95.1, 49.0], [-104.0, 49.0], [-117.0, 49.0], [-124.7, 48.4], [-125.5, 49.5], [-133.5, 55.0], [-141.0, 60.3]]], "4": [[[-117.1, 32.5], [-114.8, 32.5], [-111.0, 31.3], [-106.5, 31.8], [-99.5, 27.5], [-97.2, 26.0], [-96.0, 19.2], [-92.2, 18.6], [-90.4, 21.3], [-87.0, 21.2], [-87.5, 18.2], [-92.2, 14.6], [-96.5, 15.8], [-103.5, 19.0], [-105.5, 20.7], [-109.9, 22.9], [-110.5, 24.2], [-114.5, 28.0], [-117.0, 31.8]]], "5": [[[7.0, 45.8], [9.2, 46.4], [12.2, 46.6], [13.8, 45.7], [12.3, 44.5], [13.8, 43.2], [16.2, 41.8], [18.4, 40.1], [16.5, 38.0], [15.6, 38.2], [14.0, 40.8], [11.0, 42.5], [9.6, 44.1], [7.7, 43.8]]], "6": [[[6.0, 46.2], [7.0, 45.8], [8.8, 45.9], [10.4, 46.7], [9.6, 47.6], [8.6, 47.7], [6.9, 47.5]]], "7": [[[2.6, 51.1], [4.3, 51.4], [5.8, 50.8], [5.5, 49.6], [4.3, 49.9], [2.8, 50.3]]], "8": [[[3.4, 51.4], [4.9, 53.0], [6.8, 53.4], [7.1, 52.3], [5.8, 51.3], [4.3, 51.4]]], "9": [[[-160.2, 22.2], [-159.3, 22.1], [-159.5, 21.8], [-160.1, 21.9]], [[-156.6, 20.9], [-155.9, 20.6], [-156.4, 20.5]], [[-156.0, 19.8], [-154.8, 19.5], [-155.6, 18.9], [-155.9, 19.3]]], "10": [[[74.0, 39.5], [78.5, 42.2], [87.5, 47.8], [96.0, 42.8], [111.5, 43.5], [120.0, 49.5], [134.5, 48.0], [129.5, 42.2], [124.2, 39.8], [121.6, 38.8], [119.5, 39.8], [122.5, 37.0], [120.5, 35.6], [121.8, 31.2], [120.5, 28.0], [117.5, 24.4], [113.5, 22.2], [108.2, 21.5], [102.0, 22.6], [97.6, 24.8], [91.5, 27.6], [88.0, 27.2], [81.0, 30.2], [78.5, 32.8], [75.0, 35.5]]], "11": [[[113.85, 22.55], [114.42, 22.55], [114.38, 22.18], [113.86, 22.2]]], "12": [[[-4.7, 48.4], [-1.7, 48.6], [1.7, 51.0], [4.2, 50.2], [7.6, 49.0], [7.2, 47.5], [6.8, 45.9], [7.4, 44.1], [4.8, 43.3], [3.0, 42.4], [0.2, 43.2], [-1.7, 43.4], [-1.3, 46.2]]], "13": [[[-9.3, 42.9], [-7.5, 43.7], [-1.8, 43.4], [3.2, 42.3], [1.8, 40.7], [-0.4, 38.6], [-5.3, 36.1], [-7.2, 37.2], [-9.2, 38.7], [-8.8, 41.8]]], "14": [[[-8.8, 41.8], [-6.8, 41.8], [-7.0, 39.5], [-7.5, 37.2], [-8.9, 37.0], [-9.4, 38.7], [-8.8, 40.2]]], "15": [[[-10.2, 51.6], [-6.0, 52.1], [-6.0, 54.0], [-7.3, 55.2], [-9.8, 54.4]]], "16": [[[-8.1, 54.5], [-7.3, 55.2], [-5.5, 55.2], [-5.9, 54.0], [-7.5, 54.1]]], "17": [[[12.442, 41.908], [12.462, 41.908], [12.462, 41.896], [12.442, 41.896]]], "18": [[[-5.6, 50.1], [-2.9, 50.7], [1.6, 50.9], [1.7, 52.9], [-0.4, 54.5], [-2.9, 55.6], [-3.4, 54.4], [-3.0, 53.4], [-4.8, 53.3], [-5.2, 51.6]]], "19": [[[-4.78, 54.25], [-4.32, 54.38], [-4.35, 54.07], [-4.76, 54.12]]], "20": [[[-4.8, 53.3], [-2.9, 53.3], [-2.9, 51.5], [-5.2, 51.6], [-4.7, 52.8]]], "21": [[[12.1, 50.3], [14.3, 51.0], [16.6, 50.3], [18.7, 49.6], [16.1, 48.7], [13.8, 48.7], [12.3, 49.5]]], "22": [[[9.6, 47.3], [12.2, 47.6], [14.8, 48.7], [17.0, 48.1], [16.0, 46.7], [13.5, 46.5], [11.2, 46.9]]], "23": [[[17.0, 48.1], [19.4, 49.5], [22.4, 49.0], [21.9, 48.3], [18.8, 47.8], [17.1, 47.9]]], "24": [[[16.2, 46.8], [18.8, 47.8], [22.2, 48.2], [22.8, 47.9], [20.5, 46.1], [18.5, 45.8], [16.6, 46.0]]], "25": [[[-63.16, 18.08], [-63.01, 18.07], [-63.02, 18.0], [-63.15, 18.01]]], "26": [[[-62.87, 17.42], [-62.55, 17.22], [-62.63, 17.1], [-62.88, 17.28]]], "27": [[[-67.3, 18.5], [-65.6, 18.4], [-65.8, 17.95], [-67.2, 18.0]]], "28": [[[-74.4, 18.5], [-72.7, 19.8], [-71.7, 19.7], [-71.8, 18.1], [-73.5, 18.2]]], "29": [[[-5.8, 55.0], [-2.9, 55.6], [-2.0, 57.0], [-3.1, 58.6], [-5.1, 58.5], [-6.2, 57.2], [-5.2, 55.4]]], "30": [[[18.9, 46.0], [21.3, 45.1], [22.6, 44.2], [22.3, 42.3], [20.0, 42.4], [19.3, 44.3]]], "31": [[[13.5, 45.5], [16.5, 46.4], [18.9, 45.6], [17.8, 44.8], [15.2, 44.2], [13.7, 44.8]]], "32": [[[13.5, 45.6], [14.7, 46.5], [16.5, 46.5], [15.5, 45.5], [13.8, 45.5]]], "33": [[[28.0, 60.0], [40.0, 67.0], [60.0, 69.0], [90.0, 72.5], [120.0, 73.0], [150.0, 71.0], [170.0, 66.0], [162.0, 59.5], [142.0, 53.0], [135.0, 43.0], [129.0, 42.2], [115.0, 50.0], [87.5, 49.0], [72.0, 54.0], [54.0, 51.0], [47.0, 46.0], [38.0, 47.2], [30.0, 52.0]]], "34": [[[22.2, 48.5], [24.0, 51.6], [32.8, 52.3], [38.2, 49.8], [40.1, 47.6], [36.5, 46.6], [33.5, 44.5], [29.8, 45.4], [26.5, 48.2]]], "35": [[[14.1, 53.9], [18.8, 54.5], [23.5, 53.2], [24.0, 51.6], [22.5, 49.1], [18.8, 49.6], [15.0, 50.9], [14.5, 52.5]]], "36": [[[103.62, 1.47], [104.05, 1.44], [104.02, 1.22], [103.63, 1.25]]], "37": [[[99.8, 6.5], [102.2, 6.2], [104.2, 1.4], [103.5, 1.3], [100.2, 5.2]], [[109.6, 1.2], [115.5, 4.8], [119.2, 6.8], [117.5, 4.2], [113.0, 2.0]]], "38": [[[97.8, 18.5], [101.5, 18.2], [105.5, 15.2], [102.5, 11.8], [100.8, 13.4], [99.8, 6.5], [98.5, 9.5], [99.5, 12.5], [97.5, 16.5]]], "39": [[[100.2, 21.8], [104.8, 20.5], [107.5, 16.5], [105.5, 14.0], [103.5, 16.5], [100.5, 19.5]]], "40": [[[102.4, 14.2], [107.5, 14.5], [107.2, 11.5], [104.2, 10.5], [102.8, 11.6]]], "41": [[[102.2, 22.5], [107.8, 21.5], [109.2, 13.0], [106.8, 8.6], [104.8, 10.3], [106.5, 16.5], [104.5, 20.0]]], "42": [[[-65.08, 18.4], [-64.56, 18.36], [-64.6, 17.68], [-65.05, 17.75]]], "43": [[[-64.8, 18.52], [-64.26, 18.75], [-64.28, 18.35], [-64.76, 18.35]]], "44": [[[-168.0, 65.5], [-162.0, 69.0], [-154.0, 71.2], [-141.0, 69.8], [-141.0, 60.3], [-148.0, 60.0], [-161.0, 55.2], [-166.5, 59.5]]], "45": [[[-70.08, 12.63], [-69.87, 12.52], [-69.92, 12.41], [-70.07, 12.49]]], "46": [[[-68.42, 12.31], [-68.19, 12.22], [-68.25, 12.02], [-68.41, 12.12]]], "47": [[[-61.8, 12.24], [-61.58, 12.18], [-61.62, 11.98], [-61.79, 12.02]]], "48": [[[-61.49, 15.64], [-61.24, 15.52], [-61.26, 15.2], [-61.48, 15.26]]], "49": [[[-79.0, 27.2], [-76.0, 26.8], [-73.0, 21.0], [-75.5, 20.8], [-78.2, 24.0]]], "50": [[[-78.36, 18.52], [-76.18, 18.42], [-76.3, 17.85], [-78.34, 17.78]]]};
-    const NEON_YELLOW_FILL = "rgba(234, 255, 0, 0.88)";
-    const NEON_YELLOW_STROKE = "#eaff00";
+    const COUNTRY_POLYS = {"1": [[[119.5, 18.5], [122.4, 18.4], [124.2, 13.5], [125.7, 9.8], [126.3, 6.2], [122.0, 5.5], [119.2, 9.8], [118.2, 11.8]]], "2": [[[-124.7, 48.4], [-117.0, 49.0], [-104.0, 49.0], [-95.1, 49.0], [-89.5, 48.0], [-84.5, 46.5], [-82.4, 43.2], [-79.0, 43.2], [-74.5, 45.0], [-71.0, 45.0], [-67.0, 45.1], [-67.8, 44.5], [-70.6, 41.5], [-74.0, 40.5], [-75.5, 38.8], [-76.3, 36.8], [-80.2, 25.2], [-81.8, 24.6], [-82.8, 27.8], [-85.0, 29.8], [-89.2, 29.2], [-93.8, 29.7], [-97.2, 26.0], [-99.5, 27.5], [-106.5, 31.8], [-111.0, 31.3], [-114.8, 32.5], [-117.2, 32.5], [-122.5, 37.8], [-124.4, 42.0]]], "3": [[[-141.0, 69.6], [-130.0, 70.0], [-115.0, 73.0], [-95.0, 72.0], [-82.0, 68.0], [-78.0, 62.0], [-64.0, 58.0], [-55.5, 51.5], [-60.0, 46.5], [-66.5, 45.1], [-71.0, 45.0], [-74.5, 45.0], [-79.0, 43.2], [-82.4, 43.2], [-84.5, 46.5], [-89.5, 48.0], [-95.1, 49.0], [-104.0, 49.0], [-117.0, 49.0], [-124.7, 48.4], [-125.5, 49.5], [-133.5, 55.0], [-141.0, 60.3]]], "4": [[[-117.1, 32.5], [-114.8, 32.5], [-111.0, 31.3], [-106.5, 31.8], [-99.5, 27.5], [-97.2, 26.0], [-96.0, 19.2], [-92.2, 18.6], [-90.4, 21.3], [-87.0, 21.2], [-87.5, 18.2], [-92.2, 14.6], [-96.5, 15.8], [-103.5, 19.0], [-105.5, 20.7], [-109.9, 22.9], [-110.5, 24.2], [-114.5, 28.0], [-117.0, 31.8]]], "5": [[[7.0, 45.8], [9.2, 46.4], [12.2, 46.6], [13.8, 45.7], [12.3, 44.5], [13.8, 43.2], [16.2, 41.8], [18.4, 40.1], [16.5, 38.0], [15.6, 38.2], [14.0, 40.8], [11.0, 42.5], [9.6, 44.1], [7.7, 43.8]]], "6": [[[6.0, 46.2], [7.0, 45.8], [8.8, 45.9], [10.4, 46.7], [9.6, 47.6], [8.6, 47.7], [6.9, 47.5]]], "7": [[[2.6, 51.1], [4.3, 51.4], [5.8, 50.8], [5.5, 49.6], [4.3, 49.9], [2.8, 50.3]]], "8": [[[3.4, 51.4], [4.9, 53.0], [6.8, 53.4], [7.1, 52.3], [5.8, 51.3], [4.3, 51.4]]], "9": [[[-160.2, 22.2], [-159.3, 22.1], [-159.5, 21.8], [-160.1, 21.9]], [[-156.6, 20.9], [-155.9, 20.6], [-156.4, 20.5]], [[-156.0, 19.8], [-154.8, 19.5], [-155.6, 18.9], [-155.9, 19.3]]], "10": [[[74.0, 39.5], [78.5, 42.2], [87.5, 47.8], [96.0, 42.8], [111.5, 43.5], [120.0, 49.5], [134.5, 48.0], [129.5, 42.2], [124.2, 39.8], [121.6, 38.8], [119.5, 39.8], [122.5, 37.0], [120.5, 35.6], [121.8, 31.2], [120.5, 28.0], [117.5, 24.4], [113.5, 22.2], [108.2, 21.5], [102.0, 22.6], [97.6, 24.8], [91.5, 27.6], [88.0, 27.2], [81.0, 30.2], [78.5, 32.8], [75.0, 35.5]]], "11": [[[113.85, 22.55], [114.42, 22.55], [114.38, 22.18], [113.86, 22.2]]], "12": [[[-4.7, 48.4], [-1.7, 48.6], [1.7, 51.0], [4.2, 50.2], [7.6, 49.0], [7.2, 47.5], [6.8, 45.9], [7.4, 44.1], [4.8, 43.3], [3.0, 42.4], [0.2, 43.2], [-1.7, 43.4], [-1.3, 46.2]]], "13": [[[-9.3, 42.9], [-7.5, 43.7], [-1.8, 43.4], [3.2, 42.3], [1.8, 40.7], [-0.4, 38.6], [-5.3, 36.1], [-7.2, 37.2], [-9.2, 38.7], [-8.8, 41.8]]], "14": [[[-8.8, 41.8], [-6.8, 41.8], [-7.0, 39.5], [-7.5, 37.2], [-8.9, 37.0], [-9.4, 38.7], [-8.8, 40.2]]], "15": [[[-10.2, 51.6], [-6.0, 52.1], [-6.0, 54.0], [-7.3, 55.2], [-9.8, 54.4]]], "16": [[[-8.1, 54.5], [-7.3, 55.2], [-5.5, 55.2], [-5.9, 54.0], [-7.5, 54.1]]], "17": [[[12.442, 41.908], [12.462, 41.908], [12.462, 41.896], [12.442, 41.896]]], "18": [[[-5.8, 55.0], [-2.9, 55.6], [-2.0, 57.0], [-3.1, 58.6], [-5.1, 58.5], [-6.2, 57.2], [-5.2, 55.4]]], "19": [[[-5.6, 50.1], [-2.9, 50.7], [1.6, 50.9], [1.7, 52.9], [-0.4, 54.5], [-2.9, 55.6], [-3.4, 54.4], [-3.0, 53.4], [-4.8, 53.3], [-5.2, 51.6]]], "20": [[[-4.78, 54.25], [-4.32, 54.38], [-4.35, 54.07], [-4.76, 54.12]]], "21": [[[-4.8, 53.3], [-2.9, 53.3], [-2.9, 51.5], [-5.2, 51.6], [-4.7, 52.8]]], "22": [[[12.1, 50.3], [14.3, 51.0], [16.6, 50.3], [18.7, 49.6], [16.1, 48.7], [13.8, 48.7], [12.3, 49.5]]], "23": [[[9.6, 47.3], [12.2, 47.6], [14.8, 48.7], [17.0, 48.1], [16.0, 46.7], [13.5, 46.5], [11.2, 46.9]]], "24": [[[17.0, 48.1], [19.4, 49.5], [22.4, 49.0], [21.9, 48.3], [18.8, 47.8], [17.1, 47.9]]], "25": [[[16.2, 46.8], [18.8, 47.8], [22.2, 48.2], [22.8, 47.9], [20.5, 46.1], [18.5, 45.8], [16.6, 46.0]]], "26": [[[-63.16, 18.08], [-63.01, 18.07], [-63.02, 18.0], [-63.15, 18.01]]], "27": [[[-62.87, 17.42], [-62.55, 17.22], [-62.63, 17.1], [-62.88, 17.28]]], "28": [[[-67.3, 18.5], [-65.6, 18.4], [-65.8, 17.95], [-67.2, 18.0]]], "29": [[[-74.4, 18.5], [-72.7, 19.8], [-71.7, 19.7], [-71.8, 18.1], [-73.5, 18.2]]], "30": [[[18.9, 46.0], [21.3, 45.1], [22.6, 44.2], [22.3, 42.3], [20.0, 42.4], [19.3, 44.3]]], "31": [[[13.5, 45.5], [16.5, 46.4], [18.9, 45.6], [17.8, 44.8], [15.2, 44.2], [13.7, 44.8]]], "32": [[[13.5, 45.6], [14.7, 46.5], [16.5, 46.5], [15.5, 45.5], [13.8, 45.5]]], "33": [[[28.0, 60.0], [40.0, 67.0], [60.0, 69.0], [90.0, 72.5], [120.0, 73.0], [150.0, 71.0], [170.0, 66.0], [162.0, 59.5], [142.0, 53.0], [135.0, 43.0], [129.0, 42.2], [115.0, 50.0], [87.5, 49.0], [72.0, 54.0], [54.0, 51.0], [47.0, 46.0], [38.0, 47.2], [30.0, 52.0]]], "34": [[[22.2, 48.5], [24.0, 51.6], [32.8, 52.3], [38.2, 49.8], [40.1, 47.6], [36.5, 46.6], [33.5, 44.5], [29.8, 45.4], [26.5, 48.2]]], "35": [[[14.1, 53.9], [18.8, 54.5], [23.5, 53.2], [24.0, 51.6], [22.5, 49.1], [18.8, 49.6], [15.0, 50.9], [14.5, 52.5]]], "36": [[[103.62, 1.47], [104.05, 1.44], [104.02, 1.22], [103.63, 1.25]]], "37": [[[99.8, 6.5], [102.2, 6.2], [104.2, 1.4], [103.5, 1.3], [100.2, 5.2]], [[109.6, 1.2], [115.5, 4.8], [119.2, 6.8], [117.5, 4.2], [113.0, 2.0]]], "38": [[[97.8, 18.5], [101.5, 18.2], [105.5, 15.2], [102.5, 11.8], [100.8, 13.4], [99.8, 6.5], [98.5, 9.5], [99.5, 12.5], [97.5, 16.5]]], "39": [[[100.2, 21.8], [104.8, 20.5], [107.5, 16.5], [105.5, 14.0], [103.5, 16.5], [100.5, 19.5]]], "40": [[[102.4, 14.2], [107.5, 14.5], [107.2, 11.5], [104.2, 10.5], [102.8, 11.6]]], "41": [[[102.2, 22.5], [107.8, 21.5], [109.2, 13.0], [106.8, 8.6], [104.8, 10.3], [106.5, 16.5], [104.5, 20.0]]], "42": [[[-65.08, 18.4], [-64.56, 18.36], [-64.6, 17.68], [-65.05, 17.75]]], "43": [[[-64.8, 18.52], [-64.26, 18.75], [-64.28, 18.35], [-64.76, 18.35]]], "44": [[[-168.0, 65.5], [-162.0, 69.0], [-154.0, 71.2], [-141.0, 69.8], [-141.0, 60.3], [-148.0, 60.0], [-161.0, 55.2], [-166.5, 59.5]]], "45": [[[-70.08, 12.63], [-69.87, 12.52], [-69.92, 12.41], [-70.07, 12.49]]], "46": [[[-68.42, 12.31], [-68.19, 12.22], [-68.25, 12.02], [-68.41, 12.12]]], "47": [[[-61.8, 12.24], [-61.58, 12.18], [-61.62, 11.98], [-61.79, 12.02]]], "48": [[[-61.49, 15.64], [-61.24, 15.52], [-61.26, 15.2], [-61.48, 15.26]]], "49": [[[-79.0, 27.2], [-76.0, 26.8], [-73.0, 21.0], [-75.5, 20.8], [-78.2, 24.0]]], "50": [[[-78.36, 18.52], [-76.18, 18.42], [-76.3, 17.85], [-78.34, 17.78]]]};
+
+    const DEFAULT_COUNTRY_FILL = "rgba(234, 255, 0, 0.88)";
+    const DEFAULT_COUNTRY_STROKE = "#eaff00";
+    const DEFAULT_ARC_COLOR = "#ff2a2a";
+    const DEFAULT_LOC_COLOR = "#ff2a2a";
+    const DEFAULT_ARC_WIDTH = 2.6;
+    const DEFAULT_LOC_SIZE = 4.6;
+    const DEFAULT_SPIN_SPEED = 0.14;
+    const DEFAULT_ARC_SPEED = 0.75;
+    const DEFAULT_STAY_DURATION = 0.50;
+    const NEON_GREEN = "#39ff14";
     const RED_DOT_STROKE = "#ffffff";
+
+    // SE Asia framing (Philippines centered)
     const INITIAL_YAW = -1.96;
     const INITIAL_PITCH = 0.24;
-    let spinSpeed = 0.14;
-    let arcSpeed = 0.75;
-    let stayDuration = 0.50;
-    let arcColor = "#ff2a2a";
-    let arcWidth = 2.6;
-    let locColor = "#ff2a2a";
-    let locSize = 4.6;
+    // North America forward-facing framing for Static mode
+    const NORTH_AMERICA_YAW = 1.66;
+    const NORTH_AMERICA_PITCH = 0.46;
+
+    let spinSpeed = DEFAULT_SPIN_SPEED;
+    let arcSpeed = DEFAULT_ARC_SPEED;
+    let stayDuration = DEFAULT_STAY_DURATION;
+    let arcColor = DEFAULT_ARC_COLOR;
+    let arcWidth = DEFAULT_ARC_WIDTH;
+    let locColor = DEFAULT_LOC_COLOR;
+    let locSize = DEFAULT_LOC_SIZE;
+    let countryFillColor = DEFAULT_COUNTRY_FILL;
+    let countryStrokeColor = DEFAULT_COUNTRY_STROKE;
+    let tourLoopCount = 1;
+
     function hueToHex(hueDeg) {
       const h = ((Number(hueDeg) % 360) + 360) % 360;
       const s = 1, l = 0.58;
@@ -449,15 +496,75 @@
       const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
       return "#" + toHex(r1) + toHex(g1) + toHex(b1);
     }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyRandomTourPalette() {
+      const arcLocHue = Math.floor(Math.random() * 360);
+      let countryHue = (arcLocHue + 120 + Math.floor(Math.random() * 120)) % 360;
+      const newArcLocHex = hueToHex(arcLocHue);
+      const newCountryHex = hueToHex(countryHue);
+
+      arcColor = newArcLocHex;
+      locColor = newArcLocHex;
+      countryStrokeColor = newCountryHex;
+      countryFillColor = hexToRgba(newCountryHex, 0.86);
+
+      document.getElementById("slider-arc-color").value = String(arcLocHue);
+      document.getElementById("val-arc-color").textContent = arcColor;
+      document.getElementById("slider-loc-color").value = String(arcLocHue);
+      document.getElementById("val-loc-color").textContent = locColor;
+    }
+
+    function restoreDefaultSettings() {
+      spinSpeed = DEFAULT_SPIN_SPEED;
+      arcSpeed = DEFAULT_ARC_SPEED;
+      stayDuration = DEFAULT_STAY_DURATION;
+      arcColor = DEFAULT_ARC_COLOR;
+      arcWidth = DEFAULT_ARC_WIDTH;
+      locColor = DEFAULT_LOC_COLOR;
+      locSize = DEFAULT_LOC_SIZE;
+      countryFillColor = DEFAULT_COUNTRY_FILL;
+      countryStrokeColor = DEFAULT_COUNTRY_STROKE;
+      tourLoopCount = 1;
+
+      document.getElementById("chk-follow").checked = true;
+      document.getElementById("chk-loop").checked = true;
+      document.getElementById("slider-spin").value = String(DEFAULT_SPIN_SPEED);
+      document.getElementById("val-spin").textContent = DEFAULT_SPIN_SPEED.toFixed(2);
+      document.getElementById("slider-speed").value = String(DEFAULT_ARC_SPEED);
+      document.getElementById("val-speed").textContent = DEFAULT_ARC_SPEED.toFixed(2);
+      document.getElementById("slider-stay").value = String(DEFAULT_STAY_DURATION);
+      document.getElementById("val-stay").textContent = DEFAULT_STAY_DURATION.toFixed(2) + "s";
+      document.getElementById("slider-arc-color").value = "0";
+      document.getElementById("val-arc-color").textContent = DEFAULT_ARC_COLOR;
+      document.getElementById("slider-arc-width").value = String(DEFAULT_ARC_WIDTH);
+      document.getElementById("val-arc-width").textContent = DEFAULT_ARC_WIDTH.toFixed(1);
+      document.getElementById("slider-loc-color").value = "0";
+      document.getElementById("val-loc-color").textContent = DEFAULT_LOC_COLOR;
+      document.getElementById("slider-loc-size").value = String(DEFAULT_LOC_SIZE);
+      document.getElementById("val-loc-size").textContent = DEFAULT_LOC_SIZE.toFixed(1);
+    }
+
+    const masterPanelEl = document.getElementById("master-panel");
     const studioLabEl = document.getElementById("studio-lab");
     const titleTrigger = document.getElementById("title-trigger");
     const cardDateEl = document.getElementById("card-date");
     let holdTimer = null;
     let longPressFired = false;
+
     function toggleStudioLab() {
       const isOpen = studioLabEl.classList.toggle("open");
-      cardDateEl.style.display = isOpen ? "inline" : "none";
+      masterPanelEl.classList.toggle("lab-open", isOpen);
+      cardDateEl.style.display = (isOpen || staticSelectedStopIdx >= 0) ? "inline" : "none";
     }
+
     titleTrigger.addEventListener("pointerdown", () => {
       longPressFired = false;
       clearTimeout(holdTimer);
@@ -479,41 +586,36 @@
         toggleStudioLab();
       }
     });
-    const sliderSpin = document.getElementById("slider-spin");
-    sliderSpin.addEventListener("input", () => {
-      spinSpeed = Number(sliderSpin.value);
+
+    document.getElementById("slider-spin").addEventListener("input", (e) => {
+      spinSpeed = Number(e.target.value);
       document.getElementById("val-spin").textContent = spinSpeed.toFixed(2);
     });
-    const sliderSpeed = document.getElementById("slider-speed");
-    sliderSpeed.addEventListener("input", () => {
-      arcSpeed = Number(sliderSpeed.value);
+    document.getElementById("slider-speed").addEventListener("input", (e) => {
+      arcSpeed = Number(e.target.value);
       document.getElementById("val-speed").textContent = arcSpeed.toFixed(2);
     });
-    const sliderStay = document.getElementById("slider-stay");
-    sliderStay.addEventListener("input", () => {
-      stayDuration = Number(sliderStay.value);
+    document.getElementById("slider-stay").addEventListener("input", (e) => {
+      stayDuration = Number(e.target.value);
       document.getElementById("val-stay").textContent = stayDuration.toFixed(2) + "s";
     });
-    const sliderArcColor = document.getElementById("slider-arc-color");
-    sliderArcColor.addEventListener("input", () => {
-      arcColor = hueToHex(sliderArcColor.value);
+    document.getElementById("slider-arc-color").addEventListener("input", (e) => {
+      arcColor = hueToHex(e.target.value);
       document.getElementById("val-arc-color").textContent = arcColor;
     });
-    const sliderArcWidth = document.getElementById("slider-arc-width");
-    sliderArcWidth.addEventListener("input", () => {
-      arcWidth = Number(sliderArcWidth.value);
+    document.getElementById("slider-arc-width").addEventListener("input", (e) => {
+      arcWidth = Number(e.target.value);
       document.getElementById("val-arc-width").textContent = arcWidth.toFixed(1);
     });
-    const sliderLocColor = document.getElementById("slider-loc-color");
-    sliderLocColor.addEventListener("input", () => {
-      locColor = hueToHex(sliderLocColor.value);
+    document.getElementById("slider-loc-color").addEventListener("input", (e) => {
+      locColor = hueToHex(e.target.value);
       document.getElementById("val-loc-color").textContent = locColor;
     });
-    const sliderLocSize = document.getElementById("slider-loc-size");
-    sliderLocSize.addEventListener("input", () => {
-      locSize = Number(sliderLocSize.value);
+    document.getElementById("slider-loc-size").addEventListener("input", (e) => {
+      locSize = Number(e.target.value);
       document.getElementById("val-loc-size").textContent = locSize.toFixed(1);
     });
+
     const btnCopyState = document.getElementById("btn-copy-state");
     btnCopyState.addEventListener("click", async () => {
       const stateObj = {
@@ -526,10 +628,12 @@
         arcWidth: Number(arcWidth.toFixed(1)),
         locationColor: locColor,
         locationSize: Number(locSize.toFixed(1)),
+        countryColor: countryStrokeColor,
         yaw: Number(yaw.toFixed(3)),
         pitch: Number(pitch.toFixed(3)),
         zoom: Number(zoom.toFixed(2)),
-        revealedCount: revealedCount
+        revealedCount: revealedCount,
+        tourLoopCount: tourLoopCount
       };
       const text = JSON.stringify(stateObj, null, 2);
       try {
@@ -546,6 +650,7 @@
       btnCopyState.textContent = "Copied!";
       setTimeout(() => { btnCopyState.textContent = prevLabel; }, 1100);
     });
+
     const canvas = document.getElementById("globe-canvas");
     const ctx = canvas.getContext("2d");
     let width = 0, height = 0, dpr = 1;
@@ -559,16 +664,31 @@
     }
     window.addEventListener("resize", resize);
     resize();
+
     let yaw = INITIAL_YAW;
     let pitch = INITIAL_PITCH;
     let zoom = 1.0;
-    let isDragging = false;
-    let lastX = 0, lastY = 0;
+
+    // Saved camera state when paused so Resume smoothly returns before continuing
+    let resumeTransitionActive = false;
+    let resumeTargetYaw = INITIAL_YAW;
+    let resumeTargetPitch = INITIAL_PITCH;
+    let resumeTargetZoom = 1.0;
+    let savedPauseYaw = INITIAL_YAW;
+    let savedPausePitch = INITIAL_PITCH;
+    let hasSavedPausePose = false;
+
+    // Static mode state
+    let staticMode = false;
+    let staticTransitionActive = false;
+    let staticSelectedStopIdx = -1;
+
     function shortestAngleDiff(target, current) {
       let diff = ((target - current + Math.PI) % (Math.PI * 2));
       if (diff < 0) diff += Math.PI * 2;
       return diff - Math.PI;
     }
+
     function computeLandingLookAheadCenter() {
       if (!activeStops.length) return { targetYaw: INITIAL_YAW, targetPitch: INITIAL_PITCH };
       let targetStop;
@@ -604,25 +724,7 @@
         targetPitch: Math.max(-0.85, Math.min(0.85, avgLat * 0.72))
       };
     }
-    canvas.addEventListener("pointerdown", (e) => {
-      isDragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
-    window.addEventListener("pointermove", (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      yaw += dx * 0.0065;
-      pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.0065));
-    });
-    window.addEventListener("pointerup", () => { isDragging = false; });
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      zoom = Math.max(0.65, Math.min(2.1, zoom - e.deltaY * 0.0008));
-    }, { passive: false });
+
     function latLonToVec3(latDeg, lonDeg, rMult = 1.0) {
       const lat = latDeg * Math.PI / 180;
       const lon = lonDeg * Math.PI / 180;
@@ -633,6 +735,7 @@
         z: rMult * cosLat * Math.cos(lon)
       };
     }
+
     function rotateVec3(v) {
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const x1 = v.x * cosY + v.z * sinY;
@@ -642,6 +745,7 @@
       const z2 = v.y * sinP + z1 * cosP;
       return { x: x1, y: y2, z: z2 };
     }
+
     function projectToScreen(vRotated, globeRadius, cx, cy) {
       const persp = 1.0 / (1.0 - vRotated.z * 0.14);
       return {
@@ -650,6 +754,7 @@
         z: vRotated.z
       };
     }
+
     function makeArc3D(p1, p2, steps = 42) {
       const v1 = latLonToVec3(p1.Latitude, p1.Longitude, 1.0);
       const v2 = latLonToVec3(p2.Latitude, p2.Longitude, 1.0);
@@ -675,6 +780,149 @@
       }
       return pts;
     }
+
+    function pausePlaybackByUser() {
+      if (staticMode) return;
+      if (playing || resumeTransitionActive) {
+        savedPauseYaw = yaw;
+        savedPausePitch = pitch;
+        hasSavedPausePose = true;
+        playing = false;
+        resumeTransitionActive = false;
+        syncPlayButtonUI();
+      }
+    }
+
+    function hitTestDot(clientX, clientY) {
+      const cx = width * 0.5;
+      const cy = height * 0.52;
+      const baseR = Math.min(width, height) * 0.37;
+      const globeRadius = baseR * zoom;
+      let bestIdx = -1;
+      let bestDist = 20;
+      for (let i = 0; i < activeStops.length; i++) {
+        const s = activeStops[i];
+        const rot = rotateVec3(latLonToVec3(s.Latitude, s.Longitude, 1.003));
+        if (rot.z < 0) continue;
+        const scr = projectToScreen(rot, globeRadius, cx, cy);
+        const d = Math.hypot(clientX - scr.x, clientY - scr.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    // Pointer + Multi-touch Pinch-to-Zoom support (works on desktop & iPhone/iOS Safari)
+    let isDragging = false;
+    let pointerDownX = 0, pointerDownY = 0;
+    let pointerMoved = false;
+    let lastX = 0, lastY = 0;
+    let activePinchDist = null;
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return; // handled by touch events for smooth iPhone pinch
+      if (!staticMode) pausePlaybackByUser();
+      isDragging = true;
+      pointerMoved = false;
+      pointerDownX = e.clientX;
+      pointerDownY = e.clientY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      staticTransitionActive = false;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 4) pointerMoved = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      yaw += dx * 0.0065;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.0065));
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "touch") return;
+      if (isDragging && !pointerMoved && staticMode) {
+        const hit = hitTestDot(e.clientX, e.clientY);
+        if (hit >= 0) {
+          staticSelectedStopIdx = hit;
+          updateHUD(activeStops[hit], activeStops[hit].Count);
+          cardDateEl.style.display = "inline";
+        }
+      }
+      isDragging = false;
+    });
+
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (!staticMode) pausePlaybackByUser();
+      staticTransitionActive = false;
+      if (e.touches.length === 1) {
+        isDragging = true;
+        pointerMoved = false;
+        pointerDownX = e.touches[0].clientX;
+        pointerDownY = e.touches[0].clientY;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        activePinchDist = null;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        activePinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && isDragging) {
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        const dx = tx - lastX;
+        const dy = ty - lastY;
+        if (Math.hypot(tx - pointerDownX, ty - pointerDownY) > 6) pointerMoved = true;
+        lastX = tx;
+        lastY = ty;
+        yaw += dx * 0.007;
+        pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.007));
+      } else if (e.touches.length === 2 && activePinchDist) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const newDist = Math.hypot(dx, dy);
+        const scale = newDist / activePinchDist;
+        zoom = Math.max(0.65, Math.min(2.6, zoom * scale));
+        activePinchDist = newDist;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", (e) => {
+      if (e.touches.length === 0) {
+        if (isDragging && !pointerMoved && staticMode) {
+          const hit = hitTestDot(pointerDownX, pointerDownY);
+          if (hit >= 0) {
+            staticSelectedStopIdx = hit;
+            updateHUD(activeStops[hit], activeStops[hit].Count);
+            cardDateEl.style.display = "inline";
+          }
+        }
+        isDragging = false;
+        activePinchDist = null;
+      } else if (e.touches.length === 1) {
+        isDragging = true;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        activePinchDist = null;
+      }
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.65, Math.min(2.6, zoom - e.deltaY * 0.0008));
+    }, { passive: false });
+
     let activeStops = [...ALL_STOPS];
     let playing = true;
     let introElapsed = 0.0;
@@ -690,14 +938,17 @@
     let activeSubDottedArc = [];
     let lastTime = 0;
     let loopRestartTimer = null;
+
+    // Track which stop dot is currently glowing neon green (destination dot during stay / tour end)
+    let activeGreenDotIdx = -1;
+
     // Finale sequence state:
-    // 0 = none
     // 1 = pause 1s + fade out arcs (1s)
-    // 2 = 3 full rotations at spin 0.50 with northern hemisphere tilted slightly toward viewer, settling at INITIAL_YAW/INITIAL_PITCH
+    // 2 = 1 full rotation at spin 0.50 rad/s, northern hemisphere tilted slightly, settling at INITIAL_YAW/INITIAL_PITCH
     // 3 = pause 1s
     // 4 = fade out countries & dots for 2s EXCEPT Philippines dot
     // 5 = hold Philippines dot for 2s
-    // 6 = fade out Philippines dot for 1s, then relaunch
+    // 6 = fade out Philippines dot for 1s, then relaunch with random colors on loop 2+
     let finalePhase = 0;
     let finaleElapsed = 0.0;
     let arcsAlpha = 1.0;
@@ -707,12 +958,20 @@
     let finaleSpinStartYaw = 0.0;
     let finaleSpinStartPitch = 0.0;
     const FINALE_TILT_PITCH = 0.42;
+
     const stopSlider = document.getElementById("stop-slider");
     stopSlider.max = String(activeStops.length);
+
     function syncPlayButtonUI() {
-      document.getElementById("play-icon").innerHTML = playing ? "&#9646;&#9646;" : "&#9654;";
-      document.getElementById("play-label").textContent = playing ? "Pause" : "Play";
+      if (playing || resumeTransitionActive) {
+        document.getElementById("play-icon").innerHTML = "&#9646;&#9646;";
+        document.getElementById("play-label").textContent = "Pause";
+      } else {
+        document.getElementById("play-icon").innerHTML = "&#9654;";
+        document.getElementById("play-label").textContent = "Resume";
+      }
     }
+
     function updateIntroHUD(phaseText) {
       document.getElementById("counter-num").textContent = "00";
       stopSlider.value = "0";
@@ -721,6 +980,7 @@
       document.getElementById("card-country").textContent = "Philippines";
       document.getElementById("card-cities").textContent = "Manila · Southeast Asia";
     }
+
     function updateHUD(stop, countShown) {
       document.getElementById("counter-num").textContent = String(countShown).padStart(2, "0");
       stopSlider.value = String(countShown);
@@ -730,7 +990,10 @@
       document.getElementById("card-country").textContent = stop["Country/Distinctive Region"];
       document.getElementById("card-cities").textContent = stop.Cities;
     }
+
     function prepareNextLeg() {
+      // On takeoff to the next location, turn previous dot back to red/locColor
+      activeGreenDotIdx = -1;
       if (currentLegIdx < activeStops.length - 1) {
         activeDottedArc = makeArc3D(activeStops[currentLegIdx], activeStops[currentLegIdx + 1], 42);
         activeSubDottedArc = [activeDottedArc[0]];
@@ -740,8 +1003,51 @@
         activeSubDottedArc = [];
       }
     }
+
+    function enterStaticMode() {
+      if (loopRestartTimer) { clearTimeout(loopRestartTimer); loopRestartTimer = null; }
+      staticMode = true;
+      staticTransitionActive = true;
+      staticSelectedStopIdx = -1;
+      playing = false;
+      resumeTransitionActive = false;
+      finalePhase = 0;
+      finaleElapsed = 0.0;
+      stayPauseRemaining = 0.0;
+      activeDottedArc = null;
+      activeSubDottedArc = [];
+      completedSolidArcs = [];
+      arcsAlpha = 0.0;
+      countriesAlpha = 1.0;
+      otherDotsAlpha = 1.0;
+      philDotFinaleAlpha = 1.0;
+      countryFillColor = DEFAULT_COUNTRY_FILL;
+      countryStrokeColor = DEFAULT_COUNTRY_STROKE;
+      locColor = DEFAULT_LOC_COLOR;
+      locSize = DEFAULT_LOC_SIZE;
+      revealedCount = activeStops.length;
+      philippinesYellowActive = true;
+      philippinesDotAlpha = 1.0;
+      activeGreenDotIdx = -1;
+      zoom = 1.0;
+
+      document.getElementById("btn-static").classList.add("tron-active");
+      document.getElementById("counter-num").textContent = String(activeStops.length);
+      stopSlider.value = String(activeStops.length);
+      document.getElementById("card-num").textContent = "STATIC VIEW";
+      document.getElementById("card-date").textContent = "Tap any dot";
+      document.getElementById("card-country").textContent = "All 50 Locales";
+      document.getElementById("card-cities").textContent = "Drag to spin · Tap a dot for details & date";
+      cardDateEl.style.display = studioLabEl.classList.contains("open") ? "inline" : "none";
+      syncPlayButtonUI();
+    }
+
     function jumpToStopCount(targetCount) {
       if (loopRestartTimer) { clearTimeout(loopRestartTimer); loopRestartTimer = null; }
+      staticMode = false;
+      staticTransitionActive = false;
+      staticSelectedStopIdx = -1;
+      document.getElementById("btn-static").classList.remove("tron-active");
       finalePhase = 0;
       finaleElapsed = 0.0;
       arcsAlpha = 1.0;
@@ -761,6 +1067,7 @@
         completedSolidArcs = [];
         activeDottedArc = null;
         activeSubDottedArc = [];
+        activeGreenDotIdx = -1;
         updateIntroHUD("0 / 50");
         return;
       }
@@ -775,22 +1082,38 @@
       }
       if (clamped < activeStops.length) {
         currentLegIdx = clamped - 1;
+        activeGreenDotIdx = clamped - 1;
         updateHUD(activeStops[clamped - 1], clamped);
         prepareNextLeg();
       } else {
         currentLegIdx = activeStops.length - 1;
+        activeGreenDotIdx = activeStops.length - 1;
         segProgress = 0;
         activeDottedArc = null;
         activeSubDottedArc = [];
         updateHUD(activeStops[activeStops.length - 1], clamped);
       }
     }
-    stopSlider.addEventListener("input", (e) => { jumpToStopCount(Number(e.target.value)); });
-    function resetAnimation() {
+
+    document.getElementById("stop-slider").addEventListener("input", (e) => {
+      jumpToStopCount(Number(e.target.value));
+    });
+
+    function startNextLoop(randomizePalette) {
       if (loopRestartTimer) { clearTimeout(loopRestartTimer); loopRestartTimer = null; }
+      staticMode = false;
+      staticTransitionActive = false;
+      staticSelectedStopIdx = -1;
+      document.getElementById("btn-static").classList.remove("tron-active");
+      if (randomizePalette) {
+        tourLoopCount++;
+        applyRandomTourPalette();
+      }
       yaw = INITIAL_YAW;
       pitch = INITIAL_PITCH;
       zoom = 1.0;
+      hasSavedPausePose = false;
+      resumeTransitionActive = false;
       introElapsed = 0.0;
       philippinesDotAlpha = 0.0;
       philippinesYellowActive = false;
@@ -802,6 +1125,7 @@
       completedSolidArcs = [];
       activeDottedArc = null;
       activeSubDottedArc = [];
+      activeGreenDotIdx = -1;
       finalePhase = 0;
       finaleElapsed = 0.0;
       arcsAlpha = 1.0;
@@ -809,7 +1133,14 @@
       otherDotsAlpha = 1.0;
       philDotFinaleAlpha = 1.0;
       updateIntroHUD("1974-05-26");
+      cardDateEl.style.display = studioLabEl.classList.contains("open") ? "inline" : "none";
     }
+
+    function resetAnimation() {
+      restoreDefaultSettings();
+      startNextLoop(false);
+    }
+
     function draw3DPolyline(pts3d, globeRadius, cx, cy, color, widthPx, dotted) {
       ctx.save();
       ctx.strokeStyle = color;
@@ -829,6 +1160,7 @@
       ctx.stroke();
       ctx.restore();
     }
+
     function drawRevealedCountryPolys(stop, globeRadius, cx, cy) {
       const ringsList = COUNTRY_POLYS[stop.Count];
       if (!ringsList) return;
@@ -848,21 +1180,60 @@
         }
         ctx.closePath();
         if (frontCount > 0) {
-          ctx.fillStyle = NEON_YELLOW_FILL;
+          ctx.fillStyle = countryFillColor;
           ctx.fill();
-          ctx.strokeStyle = NEON_YELLOW_STROKE;
+          ctx.strokeStyle = countryStrokeColor;
           ctx.lineWidth = 1.6;
           ctx.stroke();
         }
         ctx.restore();
       }
     }
+
     function render(ts) {
       if (!lastTime) lastTime = ts;
       const dt = Math.min(0.1, (ts - lastTime) / 1000);
       lastTime = ts;
+
       const followEnabled = document.getElementById("chk-follow").checked;
-      if (finalePhase === 0) {
+
+      // Static mode: smoothly turn toward North America once, then full free manual control
+      if (staticMode) {
+        if (staticTransitionActive && !isDragging) {
+          const damp = 1.0 - Math.exp(-3.5 * dt);
+          const dyaw = shortestAngleDiff(NORTH_AMERICA_YAW, yaw);
+          const dpitch = NORTH_AMERICA_PITCH - pitch;
+          const dzoom = 1.0 - zoom;
+          yaw += dyaw * damp;
+          pitch += dpitch * damp;
+          zoom += dzoom * damp;
+          if (Math.abs(dyaw) < 0.004 && Math.abs(dpitch) < 0.004 && Math.abs(dzoom) < 0.004) {
+            yaw = NORTH_AMERICA_YAW;
+            pitch = NORTH_AMERICA_PITCH;
+            zoom = 1.0;
+            staticTransitionActive = false;
+          }
+        }
+      } else if (resumeTransitionActive) {
+        // Smoothly scroll back to the paused starting point & default zoom before resuming tour
+        const damp = 1.0 - Math.exp(-4.2 * dt);
+        const dyaw = shortestAngleDiff(resumeTargetYaw, yaw);
+        const dpitch = resumeTargetPitch - pitch;
+        const dzoom = resumeTargetZoom - zoom;
+        yaw += dyaw * damp;
+        pitch += dpitch * damp;
+        zoom += dzoom * damp;
+        if (Math.abs(dyaw) < 0.006 && Math.abs(dpitch) < 0.006 && Math.abs(dzoom) < 0.006) {
+          yaw = resumeTargetYaw;
+          pitch = resumeTargetPitch;
+          zoom = resumeTargetZoom;
+          resumeTransitionActive = false;
+          hasSavedPausePose = false;
+          playing = true;
+          syncPlayButtonUI();
+        }
+      } else if (playing && finalePhase === 0) {
+        // Only follow or auto-spin while PLAYING (never snap back while paused!)
         if (followEnabled && !isDragging && activeStops.length > 0 && runtimeLaunched) {
           const { targetYaw, targetPitch } = computeLandingLookAheadCenter();
           const damp = 1.0 - Math.exp(-2.2 * dt);
@@ -874,7 +1245,8 @@
           yaw += dt * spinSpeed;
         }
       }
-      if (playing && activeStops.length > 0) {
+
+      if (playing && !staticMode && !resumeTransitionActive && activeStops.length > 0) {
         if (!runtimeLaunched) {
           introElapsed += dt;
           if (introElapsed < 1.0) {
@@ -888,11 +1260,13 @@
             if (!philippinesYellowActive) {
               philippinesYellowActive = true;
               revealedCount = 1;
+              activeGreenDotIdx = 0;
               updateHUD(activeStops[0], 1);
             }
           } else {
             runtimeLaunched = true;
             revealedCount = 1;
+            activeGreenDotIdx = 0;
             updateHUD(activeStops[0], 1);
             currentLegIdx = 0;
             if (stayDuration > 0 && activeStops.length > 1) { stayPauseRemaining = stayDuration; }
@@ -904,7 +1278,6 @@
         } else if (finalePhase > 0) {
           finaleElapsed += dt;
           if (finalePhase === 1) {
-            // Stop for 1s while simultaneously fading out the arcs over 1s
             arcsAlpha = Math.max(0.0, 1.0 - (finaleElapsed / 1.0));
             if (finaleElapsed >= 1.0) {
               arcsAlpha = 0.0;
@@ -914,20 +1287,18 @@
               finaleSpinStartPitch = pitch;
             }
           } else if (finalePhase === 2) {
-            // 3 full rotations at spin rate 0.50 rad/s, northern hemisphere tilted slightly toward viewer,
-            // settling smoothly at INITIAL_YAW / INITIAL_PITCH
-            const totalAngle = 3.0 * Math.PI * 2.0 + shortestAngleDiff(INITIAL_YAW, finaleSpinStartYaw);
+            // 1 full rotation (approx 1.5 effective from North America to SE Asia) at spin rate 0.50 rad/s
+            const totalAngle = 1.0 * Math.PI * 2.0 + shortestAngleDiff(INITIAL_YAW, finaleSpinStartYaw);
             const rotDuration = Math.abs(totalAngle) / 0.50;
             const p = Math.min(1.0, finaleElapsed / rotDuration);
             yaw = finaleSpinStartYaw + totalAngle * p;
-            // Ease pitch up to FINALE_TILT_PITCH and settle back to INITIAL_PITCH at the end
-            if (p < 0.15) {
-              const t = p / 0.15;
+            if (p < 0.2) {
+              const t = p / 0.2;
               pitch = finaleSpinStartPitch + (FINALE_TILT_PITCH - finaleSpinStartPitch) * t;
-            } else if (p < 0.85) {
+            } else if (p < 0.8) {
               pitch = FINALE_TILT_PITCH;
             } else {
-              const t = (p - 0.85) / 0.15;
+              const t = (p - 0.8) / 0.2;
               pitch = FINALE_TILT_PITCH + (INITIAL_PITCH - FINALE_TILT_PITCH) * t;
             }
             if (p >= 1.0) {
@@ -937,13 +1308,11 @@
               finaleElapsed = 0.0;
             }
           } else if (finalePhase === 3) {
-            // Pause for 1 second at starting position
             if (finaleElapsed >= 1.0) {
               finalePhase = 4;
               finaleElapsed = 0.0;
             }
           } else if (finalePhase === 4) {
-            // Fade out countries and dots for 2s EXCEPT the Philippines dot
             const a = Math.max(0.0, 1.0 - (finaleElapsed / 2.0));
             countriesAlpha = a;
             otherDotsAlpha = a;
@@ -955,16 +1324,15 @@
               finaleElapsed = 0.0;
             }
           } else if (finalePhase === 5) {
-            // Hold Philippines dot for another 2 seconds
             if (finaleElapsed >= 2.0) {
               finalePhase = 6;
               finaleElapsed = 0.0;
             }
           } else if (finalePhase === 6) {
-            // Fade Philippines dot out for 1 second, then launch anew
             philDotFinaleAlpha = Math.max(0.0, 1.0 - (finaleElapsed / 1.0));
             if (finaleElapsed >= 1.0) {
-              resetAnimation();
+              // On 2nd and subsequent loops, randomize arc/dot color & country color
+              startNextLoop(true);
             }
           }
         } else if (activeStops.length > 1 && currentLegIdx < activeStops.length - 1) {
@@ -974,6 +1342,8 @@
             completedSolidArcs.push(activeDottedArc);
             currentLegIdx++;
             revealedCount = Math.min(activeStops.length, currentLegIdx + 1);
+            // Newly landed destination dot turns neon green & holds during stay duration (including Jamaica)
+            activeGreenDotIdx = currentLegIdx;
             updateHUD(activeStops[revealedCount - 1], revealedCount);
             segProgress = 0;
             activeDottedArc = null;
@@ -989,7 +1359,10 @@
                 countriesAlpha = 1.0;
                 otherDotsAlpha = 1.0;
                 philDotFinaleAlpha = 1.0;
-              } else { playing = false; syncPlayButtonUI(); }
+              } else {
+                playing = false;
+                syncPlayButtonUI();
+              }
             }
           } else {
             const sliceCount = Math.max(2, Math.floor(segProgress * activeDottedArc.length));
@@ -997,6 +1370,7 @@
           }
         }
       }
+
       ctx.clearRect(0, 0, width, height);
       const cx = width * 0.5;
       const cy = height * 0.52;
@@ -1063,7 +1437,8 @@
         ctx.restore();
       }
       ctx.restore();
-      if (arcsAlpha > 0.001) {
+
+      if (arcsAlpha > 0.001 && !staticMode) {
         ctx.save();
         ctx.globalAlpha = arcsAlpha;
         for (let i = 0; i < completedSolidArcs.length; i++) {
@@ -1074,6 +1449,7 @@
         }
         ctx.restore();
       }
+
       if (!philippinesYellowActive && philippinesDotAlpha > 0 && activeStops.length > 0) {
         const s0 = activeStops[0];
         const rot0 = rotateVec3(latLonToVec3(s0.Latitude, s0.Longitude, 1.003));
@@ -1091,6 +1467,7 @@
           ctx.restore();
         }
       }
+
       for (let i = 0; i < revealedCount; i++) {
         const dotA = (i === 0) ? philDotFinaleAlpha : otherDotsAlpha;
         if (dotA <= 0.001) continue;
@@ -1098,11 +1475,12 @@
         const rot = rotateVec3(latLonToVec3(s.Latitude, s.Longitude, 1.003));
         if (rot.z < 0) continue;
         const scr = projectToScreen(rot, globeRadius, cx, cy);
+        const isGreen = (staticMode && i === staticSelectedStopIdx) || (!staticMode && i === activeGreenDotIdx);
         ctx.save();
         ctx.globalAlpha = dotA;
         ctx.beginPath();
         ctx.arc(scr.x, scr.y, locSize, 0, Math.PI * 2);
-        ctx.fillStyle = locColor;
+        ctx.fillStyle = isGreen ? NEON_GREEN : locColor;
         ctx.fill();
         ctx.lineWidth = 1.3;
         ctx.strokeStyle = RED_DOT_STROKE;
@@ -1111,16 +1489,44 @@
       }
       requestAnimationFrame(render);
     }
+
     document.getElementById("btn-play").addEventListener("click", () => {
-      if (revealedCount >= activeStops.length && !playing) { resetAnimation(); playing = true; }
-      else { playing = !playing; }
+      if (staticMode) {
+        resetAnimation();
+        playing = true;
+        syncPlayButtonUI();
+        return;
+      }
+      if (revealedCount >= activeStops.length && !playing) {
+        resetAnimation();
+        playing = true;
+      } else if (playing) {
+        pausePlaybackByUser();
+      } else {
+        // Resume: smoothly scroll back to saved pause pose & default zoom before continuing
+        if (hasSavedPausePose) {
+          resumeTargetYaw = savedPauseYaw;
+          resumeTargetPitch = savedPausePitch;
+          resumeTargetZoom = 1.0;
+          resumeTransitionActive = true;
+          playing = false;
+        } else {
+          playing = true;
+        }
+      }
       syncPlayButtonUI();
     });
+
     document.getElementById("btn-reset").addEventListener("click", () => {
       resetAnimation();
       playing = true;
       syncPlayButtonUI();
     });
+
+    document.getElementById("btn-static").addEventListener("click", () => {
+      enterStaticMode();
+    });
+
     resetAnimation();
     syncPlayButtonUI();
     requestAnimationFrame(render);
