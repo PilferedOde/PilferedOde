@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Chicago Libations &mdash; 702 Establishments | PilferedOde</title>
+<title>Chicago Bar Radar &mdash; 702 Establishments | PilferedOde</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -47,15 +47,46 @@
   .pop-row { font-size: 12px; color: #c9d1d9; margin: 2px 0; }
   .pop-muted { font-size: 11px; color: #8b949e; margin-top: 4px; }
   @media (max-width: 640px) { .leaflet-control-zoom { display: none; } .top-stack { max-width: none; } }
+
+  .back-btn {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    z-index: 1001;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(13, 17, 23, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f0f6fc;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .back-btn:hover,
+  .back-btn:focus-visible {
+    color: #00f0ff;
+    border-color: #00f0ff;
+    background: rgba(13, 17, 23, 0.95);
+    outline: none;
+  }
+
 </style>
 </head>
 <body class="dark-map-tiles">
+<a class="back-btn" href="/" aria-label="Back to PilferedOde">&larr; PilferedOde</a>
 <div class="top-stack">
   <div class="hud" id="hud-box">
     <div class="hud-header" id="hud-toggle">
       <div class="hud-title-wrap">
         <div class="pulse-dot"></div>
-        <span class="hud-title">Chicago Libations</span>
+        <span class="hud-title">Chicago Bar Radar</span>
         <span class="hud-badge" id="hud-count-badge">702</span>
       </div>
       <span class="hud-chevron" id="hud-chevron">&#9662;</span>
