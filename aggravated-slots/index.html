@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Aggravated Slots — Proving Grounds v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Aggravated Slots</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -20,110 +20,204 @@
     height: 100vh;
   }
 
-  /* Tuning HUD in top-right corner (collapsed by default) */
-  .tuner {
+  /* Back button pinned top-left with iPhone safe-area padding */
+  .back-pill {
     position: fixed;
-    top: 12px;
-    right: 12px;
-    z-index: 20;
-  }
-  .tuner-btn {
-    background: rgba(18, 22, 30, 0.78);
-    color: rgba(230, 237, 243, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
     border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    background: rgba(13, 17, 23, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e6edf3;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .back-pill:hover, .back-pill:focus-visible {
+    border-color: #00f0ff;
+    color: #00f0ff;
+    background: rgba(13, 17, 23, 0.94);
+    outline: none;
+  }
+
+  /* Title-only default HUD (secret Studio Lab trigger: triple-click, 1.5s hold, or key 'A') */
+  .title-hud {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .title-trigger {
+    background: rgba(13, 17, 23, 0.72);
+    border: 1px solid rgba(52, 199, 89, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    color: #34c759;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     cursor: pointer;
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
-  .tuner-panel {
+
+  .lab-panel {
     display: none;
-    margin-top: 6px;
-    width: 242px;
-    background: rgba(14, 18, 25, 0.94);
+    margin-top: 8px;
+    width: 256px;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    background: rgba(13, 17, 23, 0.94);
     color: #e6edf3;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(52, 199, 89, 0.35);
     border-radius: 12px;
-    padding: 11px 13px;
+    padding: 12px 14px;
     font-size: 11.5px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
   }
-  .tuner.open .tuner-panel { display: flex; flex-direction: column; gap: 9px; }
-  .tuner-row {
+  .title-hud.lab-open .lab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .lab-heading {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #34c759;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 5px;
+  }
+  .lab-row {
     display: flex;
     flex-direction: column;
     gap: 3px;
   }
-  .tuner-row label {
+  .lab-row label {
     display: flex;
     justify-content: space-between;
-    color: #9ba7b4;
+    color: #c9d1d9;
     font-size: 11px;
   }
-  .tuner-row span.val { color: #e6edf3; font-variant-numeric: tabular-nums; }
-  .tuner-row input[type="range"] { width: 100%; accent-color: #34c759; cursor: pointer; }
-  .tuner-actions { display: flex; gap: 6px; margin-top: 2px; }
-  .tuner-actions button {
+  .lab-row span.val {
+    color: #34c759;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .lab-row input[type="range"] {
+    width: 100%;
+    accent-color: #34c759;
+    cursor: pointer;
+  }
+  .lab-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .lab-actions button {
     flex: 1;
     background: rgba(255, 255, 255, 0.08);
     color: #e6edf3;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 8px;
     padding: 6px 8px;
     font-size: 11px;
     cursor: pointer;
   }
-  .tuner-note {
-    font-size: 10px;
-    color: #7d8590;
-    line-height: 1.35;
+  .lab-actions button:hover {
+    border-color: #34c759;
+    color: #34c759;
+  }
+
+  /* Blank red pill button placed below the stage for natural right-thumb reach */
+  .red-pill-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 25;
+  }
+  .red-pill {
+    width: 112px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 120, 140, 0.45);
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+    box-shadow: 0 8px 24px rgba(185, 28, 28, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.12s ease;
+  }
+  .red-pill:active {
+    transform: scale(0.94);
+    filter: brightness(0.88);
   }
 </style>
 </head>
 <body>
 
-<div class="tuner" id="tuner">
-  <button class="tuner-btn" id="tunerToggle" type="button">Tune</button>
-  <div class="tuner-panel">
-    <div class="tuner-row">
-      <label><span>3D Drum Curve</span><span class="val" id="curveVal">0.55</span></label>
-      <input id="curveSlider" type="range" min="0.00" max="2.50" step="0.05" value="0.55" />
+<a href="/" class="back-pill" aria-label="Back to PilferedOde">&#8592; PilferedOde</a>
+
+<div class="title-hud" id="titleHud">
+  <button class="title-trigger" id="titleTrigger" type="button">AGGRAVATED SLOTS</button>
+  <div class="lab-panel" id="labPanel">
+    <div class="lab-heading">Studio Lab Control</div>
+    <div class="lab-row">
+      <label><span>3D Drum Curve</span><span class="val" id="curveVal">2.00</span></label>
+      <input id="curveSlider" type="range" min="0.00" max="2.50" step="0.05" value="2.00" />
     </div>
-    <div class="tuner-row">
-      <label><span>Coast Friction</span><span class="val" id="fricVal">4.2</span></label>
-      <input id="fricSlider" type="range" min="0.3" max="9.0" step="0.1" value="4.2" />
+    <div class="lab-row">
+      <label><span>Coast Friction</span><span class="val" id="fricVal">1.3</span></label>
+      <input id="fricSlider" type="range" min="0.3" max="9.0" step="0.1" value="1.3" />
     </div>
-    <div class="tuner-row">
-      <label><span>Intro Spin Speed</span><span class="val" id="introSpdVal">950</span></label>
-      <input id="introSpdSlider" type="range" min="300" max="2400" step="50" value="950" />
+    <div class="lab-row">
+      <label><span>Spin Speed</span><span class="val" id="spdVal">2400</span></label>
+      <input id="spdSlider" type="range" min="300" max="3600" step="50" value="2400" />
     </div>
-    <div class="tuner-actions">
-      <button id="replayIntroBtn" type="button">Replay Intro</button>
-      <button id="stopAllBtn" type="button">Stop All</button>
+    <div class="lab-row">
+      <label><span>Payline Thickness</span><span class="val" id="lineThickVal">4%</span></label>
+      <input id="lineThickSlider" type="range" min="0.003" max="0.25" step="0.003" value="0.042" />
     </div>
-    <div class="tuner-note">
-      Stage locked to 16:9 landscape. Swipe down spins reels up; swipe up spins reels down.
+    <div class="lab-row">
+      <label><span>Payline Opacity</span><span class="val" id="lineAlphaVal">28%</span></label>
+      <input id="lineAlphaSlider" type="range" min="0" max="1" step="0.02" value="0.28" />
+    </div>
+    <div class="lab-actions">
+      <button id="replayBtn" type="button">Spin</button>
+      <button id="stopBtn" type="button">Stop</button>
     </div>
   </div>
 </div>
 
 <canvas id="slotsCanvas"></canvas>
 
+<div class="red-pill-wrap">
+  <button class="red-pill" id="redPillBtn" type="button" aria-label="Spin reels"></button>
+</div>
+
 <script>
-// Exact iPhone iMessage palette (light mode)
 const GREEN_HEX = "#34c759";
 const GRAY_HEX  = "#e9e9eb";
 const REEL_BG   = "#ffffff";
 const SEAM_COL  = "#c7c7cc";
 const VOID_BG   = "#0b0e14";
-
-// Target stage aspect ratio (16:9 landscape box centered inside any screen)
 const STAGE_ASPECT = 16 / 9;
 
-// Synthetic proving-ground bubble strips per reel
 function makeSampleStrip(seed) {
   let s = seed >>> 0;
   const rand = () => {
@@ -165,16 +259,18 @@ let stageX = 0, stageY = 0, stageW = 0, stageH = 0;
 
 function computeStage() {
   if (viewW / viewH > STAGE_ASPECT) {
-    // Screen is wider than 16:9 -> fit to height, pillarbox horizontally
     stageH = viewH;
     stageW = viewH * STAGE_ASPECT;
   } else {
-    // Screen is narrower/portrait -> fit to width, letterbox above/below
     stageW = viewW;
     stageH = viewW / STAGE_ASPECT;
   }
   stageX = (viewW - stageW) * 0.5;
-  stageY = (viewH - stageH) * 0.5;
+  // Leave comfortable breathing room for the bottom red pill on portrait screens
+  stageY = Math.max(46, (viewH - stageH) * 0.5 - 12);
+  if (stageY + stageH > viewH - 68) {
+    stageY = Math.max(0, (viewH - stageH) * 0.5);
+  }
 }
 
 function resize() {
@@ -189,19 +285,17 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-// Tunable parameters
-let curveStrength = 0.55;  // dimensionless multiplier on cylindrical wrap angle
-let coastFriction = 4.2;   // lower = longer freewheeling coast
-let introSpeed    = 950;   // px/sec downward during initial load spin
-
-// Staggered stop schedule (seconds after load/replay)
-const STAGGER_STOP_TIMES = [1.05, 1.65, 2.25];
+// Tuned defaults
+let curveStrength = 2.00;
+let coastFriction = 1.3;
+let spinSpeed     = 2400;
+let paylineFrac   = 0.042; // fraction of stageH (0.003 .. 0.25)
+let paylineAlpha  = 0.28;
 
 function wrapOffset(val, len) {
   return ((val % len) + len) % len;
 }
 
-// Compute each item's center position along its reel strip
 function buildReel(items, idx) {
   let cursor = 0;
   const meta = items.map((it) => {
@@ -210,15 +304,15 @@ function buildReel(items, idx) {
     cursor += it.h + it.gap;
     return { ...it, start, center };
   });
-  const totalLen = cursor;
   return {
     index: idx,
     items: meta,
-    totalLen,
-    offset: Math.random() * totalLen,
-    velocity: introSpeed,
-    phase: "intro",            // "intro" | "coasting" | "snapping" | "stopped" | "dragging"
-    stopAtTime: STAGGER_STOP_TIMES[idx] ?? (1.2 + idx * 0.6),
+    totalLen: cursor,
+    offset: Math.random() * cursor,
+    velocity: -spinSpeed,
+    phase: "intro",
+    stopAtTime: 0,
+    brakeWindow: 0.45,
     snapTarget: 0,
     snapVel: 0,
     pointerId: null,
@@ -229,16 +323,12 @@ function buildReel(items, idx) {
 
 const reels = REEL_DEFS.map(buildReel);
 
-// Find the offset that puts the bubble currently closest to stage center at dead center
 function findNearestCenterOffset(reel) {
   const halfH = stageH * 0.5;
   const curOff = wrapOffset(reel.offset, reel.totalLen);
   let bestDelta = Infinity;
-
   for (let i = 0; i < reel.items.length; i++) {
     const c = reel.items[i].center;
-    // Bubble center in stage-local coordinates is (c - off) mod totalLen
-    // We want (c - targetOff) === halfH (mod totalLen) -> targetOff = c - halfH
     const rawDelta = ((c - curOff - halfH) % reel.totalLen + reel.totalLen) % reel.totalLen;
     const signedDelta = rawDelta > reel.totalLen * 0.5 ? rawDelta - reel.totalLen : rawDelta;
     if (Math.abs(signedDelta) < Math.abs(bestDelta)) {
@@ -254,13 +344,18 @@ function beginSnap(reel) {
   reel.phase = "snapping";
 }
 
-function triggerIntroSpin() {
+function triggerRandomSpin() {
   const now = performance.now() / 1000;
+  // Randomize stop order (not always 1, 2, 3) with staggered durations
+  const durations = [0.85, 1.45, 2.05].sort(() => Math.random() - 0.5);
   reels.forEach((r, idx) => {
+    const jitter = (Math.random() - 0.5) * 0.28;
+    const speedScale = 0.85 + Math.random() * 0.35;
     r.pointerId = null;
     r.phase = "intro";
-    r.velocity = introSpeed;
-    r.stopAtTime = now + (STAGGER_STOP_TIMES[idx] ?? (1.1 + idx * 0.6));
+    r.velocity = -spinSpeed * speedScale;
+    r.brakeWindow = 0.38 + Math.random() * 0.25;
+    r.stopAtTime = now + Math.max(0.55, durations[idx] + jitter);
   });
 }
 
@@ -272,7 +367,6 @@ function stopAllReels() {
   });
 }
 
-// Draw a rounded bubble with optional subtle speech tail
 function drawBubbleShape(x, y, w, h, r, side, isMedia) {
   const rad = Math.min(r, w * 0.45, h * 0.45);
   ctx.beginPath();
@@ -304,7 +398,6 @@ function drawBubbleShape(x, y, w, h, r, side, isMedia) {
   }
 }
 
-// Cylindrical drum projection inside stage height (stageH)
 function projectCylinderSpan(yTop, yBot, drumH, k) {
   if (k <= 0.001) {
     return {
@@ -316,7 +409,6 @@ function projectCylinderSpan(yTop, yBot, drumH, k) {
     };
   }
   const halfH = drumH * 0.5;
-  // Smoothly saturate angle past 1.0 so high curve values intensify edge curl cleanly
   const maxTheta = Math.min(Math.PI * 0.495, Math.PI * 0.46 * k);
   const sinMax = Math.sin(maxTheta);
 
@@ -350,16 +442,12 @@ function renderReel(reel, colX, colW) {
   ctx.rect(colX, stageY, colW, stageH);
   ctx.clip();
 
-  // Base background inside reel
   ctx.fillStyle = REEL_BG;
   ctx.fillRect(colX, stageY, colW, stageH);
 
   const padX = Math.max(6, colW * 0.075);
   const innerW = colW - padX * 2;
   const off = wrapOffset(reel.offset, reel.totalLen);
-
-  // Scale bubble vertical height relative to a reference 540px stage height
-  // so 16:9 monitor, iPad Mini, and iPhone 17 Pro feel proportional
   const stageScale = stageH / 540;
 
   let cursorY = -off;
@@ -374,9 +462,8 @@ function renderReel(reel, colX, colW) {
         const proj = projectCylinderSpan(y0, y1, stageH, curveStrength);
         if (proj.visible) {
           const drawH = Math.max(3, it.h * proj.scaleY);
-          const xCurveScale = 1 - Math.min(0.45, curveStrength * 0.14) * (1 - proj.cosTheta);
-          const rawW = innerW * it.w;
-          const drawW = Math.max(14, rawW * xCurveScale);
+          // Width locked: no horizontal narrowing as bubbles curve toward top/bottom rims
+          const drawW = Math.max(14, innerW * it.w);
 
           const bx = it.side === "g"
             ? colX + padX + (innerW - drawW)
@@ -404,7 +491,6 @@ function renderReel(reel, colX, colW) {
     guard++;
   }
 
-  // Cylindrical top & bottom curvature vignette inside the stage box
   if (curveStrength > 0.02) {
     const gradFrac = Math.min(0.42, 0.14 + 0.12 * curveStrength);
     const gradH = stageH * gradFrac;
@@ -433,7 +519,6 @@ function tick(nowMs) {
   const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
   lastFrameTime = nowMs;
 
-  // Obsidian backdrop fills entire viewport (including portrait letterbox buffers)
   ctx.fillStyle = VOID_BG;
   ctx.fillRect(0, 0, viewW, viewH);
 
@@ -449,24 +534,22 @@ function tick(nowMs) {
         r.velocity = 0;
         beginSnap(r);
       } else {
-        const brakeWindow = 0.5;
-        if (remaining < brakeWindow) {
-          const factor = Math.max(0, remaining / brakeWindow);
-          r.velocity = introSpeed * (factor * factor);
+        const dir = r.velocity >= 0 ? 1 : -1;
+        if (remaining < r.brakeWindow) {
+          const factor = Math.max(0, remaining / r.brakeWindow);
+          r.velocity = dir * spinSpeed * (factor * factor);
         } else {
-          r.velocity = introSpeed;
+          r.velocity = dir * spinSpeed;
         }
         r.offset += r.velocity * dt;
       }
     } else if (r.phase === "coasting") {
       r.offset += r.velocity * dt;
-      const decay = Math.exp(-coastFriction * dt);
-      r.velocity *= decay;
+      r.velocity *= Math.exp(-coastFriction * dt);
       if (Math.abs(r.velocity) < 38) {
         beginSnap(r);
       }
     } else if (r.phase === "snapping") {
-      // Slightly underdamped spring settles the nearest bubble dead center with a micro-wobble
       const stiffness = 110;
       const damping = 13.5;
       const disp = r.snapTarget - r.offset;
@@ -490,10 +573,17 @@ function tick(nowMs) {
     }
   }
 
+  // Contiguous red translucent horizontal payline right through the middle of all 3 reels
+  if (paylineAlpha > 0.005) {
+    const lineH = Math.max(1, stageH * paylineFrac);
+    const lineY = stageY + stageH * 0.5 - lineH * 0.5;
+    ctx.fillStyle = `rgba(239, 68, 68, ${paylineAlpha.toFixed(3)})`;
+    ctx.fillRect(stageX, lineY, stageW, lineH);
+  }
+
   requestAnimationFrame(tick);
 }
 
-// Pointer / Touch handlers: each reel responds independently, OPPOSITE to swipe direction
 function reelIndexAtPoint(x, y) {
   if (y < stageY || y > stageY + stageH) return -1;
   if (x < stageX || x > stageX + stageW) return -1;
@@ -524,9 +614,8 @@ canvas.addEventListener("pointermove", (e) => {
   const dy = e.clientY - r.lastY;
   const dt = Math.max(0.004, (now - r.lastT) / 1000);
 
-  // FLIPPED: swiping down (+dy) spins reel upward (-offset); swiping up (-dy) spins downward (+offset)
+  // Opposite direction to swipe
   r.offset -= dy;
-
   const instV = -dy / dt;
   r.velocity = r.velocity * 0.35 + instV * 0.65;
 
@@ -551,12 +640,49 @@ function finishPointer(e) {
 canvas.addEventListener("pointerup", finishPointer);
 canvas.addEventListener("pointercancel", finishPointer);
 
-// Tuning HUD controls
-const tuner = document.getElementById("tuner");
-document.getElementById("tunerToggle").addEventListener("click", () => {
-  tuner.classList.toggle("open");
+// Red pill button
+document.getElementById("redPillBtn").addEventListener("click", triggerRandomSpin);
+
+// Hidden Studio Lab Control unlock: triple-click, 1.5s hold on title, or 'A' key
+const titleHud = document.getElementById("titleHud");
+const titleTrigger = document.getElementById("titleTrigger");
+
+function toggleLab() {
+  titleHud.classList.toggle("lab-open");
+}
+
+let clickTimes = [];
+let holdTimer = null;
+let holdTriggered = false;
+
+titleTrigger.addEventListener("pointerdown", () => {
+  holdTriggered = false;
+  holdTimer = setTimeout(() => {
+    holdTriggered = true;
+    toggleLab();
+  }, 1500);
 });
 
+titleTrigger.addEventListener("pointerup", () => {
+  clearTimeout(holdTimer);
+  if (holdTriggered) return;
+  const now = performance.now();
+  clickTimes = clickTimes.filter((t) => now - t < 650);
+  clickTimes.push(now);
+  if (clickTimes.length >= 3) {
+    clickTimes = [];
+    toggleLab();
+  }
+});
+
+titleTrigger.addEventListener("pointercancel", () => clearTimeout(holdTimer));
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "a" || e.key === "A") toggleLab();
+});
+
+// Lab sliders
 const curveSlider = document.getElementById("curveSlider");
 const curveVal = document.getElementById("curveVal");
 curveSlider.addEventListener("input", () => {
@@ -571,16 +697,31 @@ fricSlider.addEventListener("input", () => {
   fricVal.textContent = coastFriction.toFixed(1);
 });
 
-const introSpdSlider = document.getElementById("introSpdSlider");
-const introSpdVal = document.getElementById("introSpdVal");
-introSpdSlider.addEventListener("input", () => {
-  introSpeed = parseFloat(introSpdSlider.value);
-  introSpdVal.textContent = String(introSpeed);
+const spdSlider = document.getElementById("spdSlider");
+const spdVal = document.getElementById("spdVal");
+spdSlider.addEventListener("input", () => {
+  spinSpeed = parseFloat(spdSlider.value);
+  spdVal.textContent = String(spinSpeed);
 });
 
-document.getElementById("replayIntroBtn").addEventListener("click", triggerIntroSpin);
-document.getElementById("stopAllBtn").addEventListener("click", stopAllReels);
+const lineThickSlider = document.getElementById("lineThickSlider");
+const lineThickVal = document.getElementById("lineThickVal");
+lineThickSlider.addEventListener("input", () => {
+  paylineFrac = parseFloat(lineThickSlider.value);
+  lineThickVal.textContent = `${Math.round(paylineFrac * 100)}%`;
+});
 
+const lineAlphaSlider = document.getElementById("lineAlphaSlider");
+const lineAlphaVal = document.getElementById("lineAlphaVal");
+lineAlphaSlider.addEventListener("input", () => {
+  paylineAlpha = parseFloat(lineAlphaSlider.value);
+  lineAlphaVal.textContent = `${Math.round(paylineAlpha * 100)}%`;
+});
+
+document.getElementById("replayBtn").addEventListener("click", triggerRandomSpin);
+document.getElementById("stopBtn").addEventListener("click", stopAllReels);
+
+triggerRandomSpin();
 requestAnimationFrame(tick);
 </script>
 </body>
