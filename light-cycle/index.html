@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>LIGHT CYCLE // 2026</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
@@ -211,9 +211,39 @@
   }
   body:not(.dark-map) label, body:not(.dark-map) .lbl-ctl { color: #111827; }
   body:not(.dark-map) .slider-val { color: #0284c7; }
+  .back-pill {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 1100;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(11, 16, 26, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .back-pill:hover, .back-pill:focus-visible {
+    color: #00f0ff;
+    border-color: #00f0ff;
+    background: rgba(11, 16, 26, 0.88);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), 0 6px 20px rgba(0, 0, 0, 0.55);
+    outline: none;
+  }
 </style>
 </head>
 <body class="dark-map">
+<a href="/" class="back-pill" aria-label="Back to PilferedOde">&larr; PilferedOde</a>
 <div id="map"></div>
 <canvas id="trailCanvas"></canvas>
 <div class="hud" id="hudBox">
