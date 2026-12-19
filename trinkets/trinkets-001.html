@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>PilferedOde — Trinkets 001</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0b0e14;
+      --bg-card: #0d1117;
+      --bg-pill: #161b22;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-pill: #30363d;
+      --accent-cyan: #00f0ff;
+      --accent-cyan-bg: rgba(0, 240, 255, 0.14);
+      --text-primary: #e6edf3;
+      --text-muted: #8b949e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle obsidian vignette backdrop */
+    .gallery-bg {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 240, 255, 0.045) 0%, rgba(11, 14, 20, 0) 58%),
+        #0b0e14;
+    }
+
+    /* Floating dark-mode control HUD matching PilferedOde Style Guide */
+    .hud {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 40;
+      background: rgba(13, 17, 23, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 14px;
+      max-width: 300px;
+      width: calc(100vw - 28px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hud:hover {
+      border-color: rgba(0, 240, 255, 0.28);
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hud-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #f0f6fc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .hud-chev {
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .hud.collapsed .hud-body {
+      display: none;
+    }
+
+    .hud.collapsed .hud-chev {
+      transform: rotate(-90deg);
+    }
+
+    .hud-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Pill buttons matching Style Guide */
+    .pill-btn {
+      background: var(--bg-pill);
+      border: 1px solid var(--border-pill);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, transform 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-cyan-bg);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.16);
+    }
+
+    /* Range slider styled with cyan accent */
+    .po-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: #21262d;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .po-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--accent-cyan);
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+      cursor: pointer;
+    }
+
+    .po-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--accent-cyan);
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+      cursor: pointer;
+    }
+
+    /* Trinket Showcase Cards */
+    .trinket-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 28px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 0.25s ease;
+    }
+
+    .trinket-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 42%, rgba(0, 240, 255, 0.08), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .trinket-card:hover {
+      border-color: rgba(0, 240, 255, 0.32);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .trinket-card:hover::before {
+      opacity: 0.75;
+    }
+
+    .trinket-card.focused {
+      border-color: var(--accent-cyan);
+      background: #0f151d;
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.22),
+        0 18px 46px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(0, 240, 255, 0.12);
+    }
+
+    .trinket-card.focused::before {
+      opacity: 1;
+    }
+
+    .svg-stage {
+      width: 100%;
+      max-width: 190px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .card-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 14px;
+    }
+
+    .card-label {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f0f6fc;
+      transition: color 0.2s ease;
+    }
+
+    .trinket-card.focused .card-label,
+    .trinket-card:hover .card-label {
+      color: var(--accent-cyan);
+    }
+
+    .card-index {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .focus-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .trinket-card.focused .focus-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* PilferedOde Design System v1.1 Navigation Back Pill */
+    .home-pill {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e6edf3;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .home-pill:hover,
+    .home-pill:focus-visible {
+      border-color: #00f0ff;
+      color: #00f0ff;
+      background: rgba(13, 17, 23, 0.94);
+      outline: none;
+    }
+  </style>
+</head>
+<body class="gallery-bg flex flex-col items-center justify-center px-4 py-24 sm:px-6 sm:py-16">
+
+  <!-- Standardized Navigation Back Pill -->
+  <a href="/" class="home-pill" aria-label="Back to PilferedOde">&#8592; PilferedOde</a>
+
+  <!-- Floating Control HUD (Top-left, collapsible on mobile <= 640px) -->
+  <aside class="hud" id="hud" aria-label="Animation Controls">
+    <div class="hud-header" id="hudToggle" role="button" tabindex="0" aria-expanded="true">
+      <span class="hud-title">
+        <span class="hud-dot" id="statusDot"></span>
+        <span>Trinkets 001</span>
+      </span>
+      <span class="hud-chev" id="hudChev">&#9662;</span>
+    </div>
+
+    <div class="hud-body">
+      <!-- Play / Pause & Reset Focus row -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="playPauseBtn" class="pill-btn active flex-1">
+          <span id="playPauseIcon">&#10074;&#10074;</span>
+          <span id="playPauseText">Pause</span>
+        </button>
+        <button type="button" id="clearFocusBtn" class="pill-btn" title="Clear focused trinket">
+          Reset
+        </button>
+      </div>
+
+      <!-- Speed Slider (0.2x to 2.5x) -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-[#8b949e] font-medium">Speed</span>
+          <span id="speedReadout" class="text-[#00f0ff] font-semibold tabular-nums">1.0x</span>
+        </div>
+        <input id="speedSlider" class="po-slider" type="range" min="0.2" max="2.5" step="0.1" value="1.0" aria-label="Animation speed" />
+      </div>
+
+      <!-- Motion Style Toggle -->
+      <div class="flex flex-col gap-1.5">
+        <span class="text-[11px] text-[#8b949e] font-medium">Motion Style</span>
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Motion Style">
+          <button type="button" class="pill-btn style-btn active !px-2 !py-1.5 !text-[10.5px]" data-style="ambient">Ambient</button>
+          <button type="button" class="pill-btn style-btn !px-2 !py-1.5 !text-[10.5px]" data-style="energized">Energized</button>
+          <button type="button" class="pill-btn style-btn !px-2 !py-1.5 !text-[10.5px]" data-style="pulse">Pulse</button>
+        </div>
+      </div>
+
+      <p class="text-[10.5px] text-[#6e7681] leading-snug">
+        Hover or click any trinket card to accelerate and intensify its glow.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Minimal Gallery Header -->
+  <header class="w-full max-w-4xl text-center mb-10 sm:mb-12 mt-4 sm:mt-0">
+    <p class="text-[11px] uppercase tracking-[0.22em] text-[#00f0ff]/80 font-semibold mb-2">
+      PilferedOde
+    </p>
+    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#f0f6fc]">
+      Trinkets 001
+    </h1>
+  </header>
+
+  <!-- Main Three-Card Interactive Showcase -->
+  <main class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+
+    <!-- 01: BAUBLES -->
+    <article class="trinket-card" data-trinket="baubles" tabindex="0" role="button" aria-label="Focus Baubles trinket">
+      <span class="focus-badge">Focused</span>
+      <div class="svg-stage">
+        <svg id="svg-baubles" viewBox="-64 -64 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <filter id="glow-baubles" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2.0" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Counter-rotating orbital ring groups populated via JS for exact symmetry -->
+          <g id="baubles-root" filter="url(#glow-baubles)">
+            <g id="baubles-layer-gold"></g>
+            <g id="baubles-layer-emerald"></g>
+            <g id="baubles-layer-cyan"></g>
+            <g id="baubles-layer-magenta"></g>
+          </g>
+        </svg>
+      </div>
+      <div class="card-meta">
+        <span class="card-label">Baubles</span>
+        <span class="card-index">01</span>
+      </div>
+    </article>
+
+    <!-- 02: CARTOGRAPHY -->
+    <article class="trinket-card" data-trinket="cartography" tabindex="0" role="button" aria-label="Focus Cartography trinket">
+      <span class="focus-badge">Focused</span>
+      <div class="svg-stage">
+        <svg id="svg-cartography" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <filter id="glow-teal" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-comet" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="3.4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Subtle Slate Wireframe Sphere -->
+          <g id="carto-sphere" stroke="rgba(148, 163, 184, 0.34)" stroke-width="1.35" fill="none">
+            <circle cx="64" cy="64" r="46" stroke="rgba(148, 163, 184, 0.44)" />
+            <!-- Latitude rings -->
+            <ellipse cx="64" cy="64" rx="46" ry="18" />
+            <ellipse cx="64" cy="64" rx="46" ry="34" stroke="rgba(148, 163, 184, 0.2)" />
+            <!-- Longitude meridians (animated width/drift) -->
+            <ellipse id="carto-meridian-1" cx="64" cy="64" rx="18" ry="46" />
+            <ellipse id="carto-meridian-2" cx="64" cy="64" rx="34" ry="46" stroke="rgba(148, 163, 184, 0.24)" />
+          </g>
+
+          <!-- Glowing Teal Spline Arc connecting the 3 nodes -->
+          <g filter="url(#glow-teal)">
+            <path
+              id="carto-spline"
+              d="M 27 44 C 46 18, 72 28, 92 70 C 102 91, 86 102, 44 90 C 31 86, 36 46, 48 42 C 62 37, 80 54, 92 70"
+              fill="none"
+              stroke="#2dd4bf"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.72"
+            />
+          </g>
+
+          <!-- Traveling glowing comet dash along the exact spline path -->
+          <g filter="url(#glow-comet)">
+            <path
+              id="carto-comet"
+              d="M 27 44 C 46 18, 72 28, 92 70 C 102 91, 86 102, 44 90 C 31 86, 36 46, 48 42 C 62 37, 80 54, 92 70"
+              fill="none"
+              stroke="#ccfbf1"
+              stroke-width="3.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-dasharray="28 360"
+              stroke-dashoffset="0"
+            />
+          </g>
+
+          <!-- Three Bright White Nodes with Pulsing Halos -->
+          <g id="carto-nodes">
+            <circle class="node-halo" cx="27" cy="44" r="7" fill="rgba(45, 212, 191, 0.25)" />
+            <circle cx="27" cy="44" r="4.1" fill="#ffffff" />
+
+            <circle class="node-halo" cx="92" cy="70" r="7" fill="rgba(45, 212, 191, 0.25)" />
+            <circle cx="92" cy="70" r="4.1" fill="#ffffff" />
+
+            <circle class="node-halo" cx="44" cy="90" r="7" fill="rgba(45, 212, 191, 0.25)" />
+            <circle cx="44" cy="90" r="4.1" fill="#ffffff" />
+          </g>
+        </svg>
+      </div>
+      <div class="card-meta">
+        <span class="card-label">Cartography</span>
+        <span class="card-index">02</span>
+      </div>
+    </article>
+
+    <!-- 03: EMANATIONS -->
+    <article class="trinket-card" data-trinket="emanations" tabindex="0" role="button" aria-label="Focus Emanations trinket">
+      <span class="focus-badge">Focused</span>
+      <div class="svg-stage">
+        <svg id="svg-emanations" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <filter id="glow-emanations" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="glow-emanations-strong" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="4.0" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Faint inner echo polygon -->
+          <polygon
+            id="eman-echo"
+            points="60,16 88,24 94,48 80,66 90,94 72,110 38,100 28,68 38,48 40,26"
+            fill="rgba(56, 189, 248, 0.03)"
+            stroke="rgba(56, 189, 248, 0.18)"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+
+          <!-- Main asymmetric cyan-blue polygon outline -->
+          <g filter="url(#glow-emanations)">
+            <polygon
+              id="eman-poly"
+              points="60,16 88,24 94,48 80,66 90,94 72,110 38,100 28,68 38,48 40,26"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="2.9"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Traveling light dash around the perimeter -->
+          <g filter="url(#glow-emanations-strong)">
+            <polygon
+              id="eman-dash"
+              points="60,16 88,24 94,48 80,66 90,94 72,110 38,100 28,68 38,48 40,26"
+              fill="none"
+              stroke="#e0f2fe"
+              stroke-width="3.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              stroke-dasharray="46 320"
+              stroke-dashoffset="0"
+            />
+          </g>
+        </svg>
+      </div>
+      <div class="card-meta">
+        <span class="card-label">Emanations</span>
+        <span class="card-index">03</span>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // PilferedOde — Trinkets 001 Interactive Animation Engine
+    // =========================================================================
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    // Build symmetric overlapping orbital ellipses for "Baubles"
+    function buildBaublesRings() {
+      const layers = [
+        { id: "baubles-layer-gold",    color: "#e5a93c", angles: [0, 60, 120],  rx: 48, ry: 17 },
+        { id: "baubles-layer-emerald", color: "#2ecc71", angles: [20, 80, 140], rx: 48, ry: 17 },
+        { id: "baubles-layer-cyan",    color: "#38bdf8", angles: [40, 100, 160],rx: 48, ry: 17 },
+        { id: "baubles-layer-magenta", color: "#c084fc", angles: [30, 90, 150], rx: 48, ry: 17 }
+      ];
+
+      layers.forEach((layer) => {
+        const g = document.getElementById(layer.id);
+        if (!g) return;
+        layer.angles.forEach((angle) => {
+          const el = document.createElementNS(SVG_NS, "ellipse");
+          el.setAttribute("cx", "0");
+          el.setAttribute("cy", "0");
+          el.setAttribute("rx", String(layer.rx));
+          el.setAttribute("ry", String(layer.ry));
+          el.setAttribute("fill", "none");
+          el.setAttribute("stroke", layer.color);
+          el.setAttribute("stroke-width", "2.15");
+          el.setAttribute("stroke-opacity", "0.88");
+          el.setAttribute("transform", `rotate(${angle})`);
+          g.appendChild(el);
+        });
+      });
+    }
+
+    buildBaublesRings();
+
+    // DOM References
+    const hud = document.getElementById("hud");
+    const hudToggle = document.getElementById("hudToggle");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playPauseIcon = document.getElementById("playPauseIcon");
+    const playPauseText = document.getElementById("playPauseText");
+    const clearFocusBtn = document.getElementById("clearFocusBtn");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedReadout = document.getElementById("speedReadout");
+    const statusDot = document.getElementById("statusDot");
+    const styleButtons = Array.from(document.querySelectorAll(".style-btn"));
+    const cards = Array.from(document.querySelectorAll(".trinket-card"));
+
+    // Animated SVG nodes
+    const baublesRoot = document.getElementById("baubles-root");
+    const baublesGold = document.getElementById("baubles-layer-gold");
+    const baublesEmerald = document.getElementById("baubles-layer-emerald");
+    const baublesCyan = document.getElementById("baubles-layer-cyan");
+    const baublesMagenta = document.getElementById("baubles-layer-magenta");
+
+    const cartoMeridian1 = document.getElementById("carto-meridian-1");
+    const cartoMeridian2 = document.getElementById("carto-meridian-2");
+    const cartoSpline = document.getElementById("carto-spline");
+    const cartoComet = document.getElementById("carto-comet");
+    const cartoHalos = Array.from(document.querySelectorAll("#carto-nodes .node-halo"));
+
+    const emanPoly = document.getElementById("eman-poly");
+    const emanEcho = document.getElementById("eman-echo");
+    const emanDash = document.getElementById("eman-dash");
+
+    // Pre-compute exact SVG path lengths for seamless looping dashes
+    const splineLength = cartoSpline.getTotalLength();
+    cartoComet.setAttribute("stroke-dasharray", `34 ${splineLength.toFixed(1)}`);
+
+    const emanLength = emanPoly.getTotalLength();
+    emanDash.setAttribute("stroke-dasharray", `48 ${emanLength.toFixed(1)}`);
+
+    // Base polygon vertices for subtle organic morphing on Emanations
+    const baseEmanPoints = [
+      [60, 16], [88, 24], [94, 48], [80, 66], [90, 94],
+      [72, 110], [38, 100], [28, 68], [38, 48], [40, 26]
+    ];
+
+    // Interactive State
+    let isPlaying = true;
+    let baseSpeed = 1.0;
+    let motionStyle = "ambient"; // "ambient" | "energized" | "pulse"
+    let focusedTrinket = null;   // null | "baubles" | "cartography" | "emanations"
+    let hoveredTrinket = null;
+
+    // Independent phase clocks per trinket so hovering/clicking speeds up just that trinket
+    const clocks = {
+      baubles: 0,
+      cartography: 0,
+      emanations: 0
+    };
+
+    // Motion style presets
+    const STYLE_CONFIG = {
+      ambient: {
+        rateMult: 1.0,
+        pulseAmp: 0.045,
+        morphAmp: 2.2,
+        baubleSpin: 16
+      },
+      energized: {
+        rateMult: 1.95,
+        pulseAmp: 0.065,
+        morphAmp: 3.4,
+        baubleSpin: 28
+      },
+      pulse: {
+        rateMult: 1.15,
+        pulseAmp: 0.115,
+        morphAmp: 4.8,
+        baubleSpin: 14
+      }
+    };
+
+    // HUD Toggle (auto-collapse on narrow mobile screens <= 640px)
+    function setHudCollapsed(collapsed) {
+      hud.classList.toggle("collapsed", collapsed);
+      hudToggle.setAttribute("aria-expanded", String(!collapsed));
+    }
+
+    if (window.innerWidth <= 640) {
+      setHudCollapsed(true);
+    }
+
+    hudToggle.addEventListener("click", () => {
+      setHudCollapsed(!hud.classList.contains("collapsed"));
+    });
+
+    hudToggle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setHudCollapsed(!hud.classList.contains("collapsed"));
+      }
+    });
+
+    // Play / Pause control
+    playPauseBtn.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      playPauseBtn.classList.toggle("active", isPlaying);
+      playPauseIcon.innerHTML = isPlaying ? "&#10074;&#10074;" : "&#9654;";
+      playPauseText.textContent = isPlaying ? "Pause" : "Play";
+      statusDot.style.opacity = isPlaying ? "1" : "0.35";
+    });
+
+    // Clear focus control
+    clearFocusBtn.addEventListener("click", () => {
+      focusedTrinket = null;
+      cards.forEach((c) => c.classList.remove("focused"));
+    });
+
+    // Speed Slider
+    speedSlider.addEventListener("input", () => {
+      baseSpeed = parseFloat(speedSlider.value);
+      speedReadout.textContent = `${baseSpeed.toFixed(1)}x`;
+    });
+
+    // Motion Style buttons
+    styleButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        motionStyle = btn.dataset.style;
+        styleButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // Card hover & click focus interactions
+    cards.forEach((card) => {
+      const name = card.dataset.trinket;
+
+      card.addEventListener("pointerenter", () => {
+        hoveredTrinket = name;
+      });
+
+      card.addEventListener("pointerleave", () => {
+        if (hoveredTrinket === name) hoveredTrinket = null;
+      });
+
+      const toggleFocus = () => {
+        focusedTrinket = focusedTrinket === name ? null : name;
+        cards.forEach((c) => {
+          c.classList.toggle("focused", c.dataset.trinket === focusedTrinket);
+        });
+      };
+
+      card.addEventListener("click", toggleFocus);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFocus();
+        }
+      });
+    });
+
+    // Main 60fps Animation Loop
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const cfg = STYLE_CONFIG[motionStyle];
+
+      if (isPlaying) {
+        ["baubles", "cartography", "emanations"].forEach((name) => {
+          const isFocused = focusedTrinket === name;
+          const isHovered = hoveredTrinket === name;
+          const focusBoost = isFocused ? 1.85 : isHovered ? 1.45 : 1.0;
+          clocks[name] += dt * baseSpeed * cfg.rateMult * focusBoost;
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. BAUBLES — Counter-rotating orbital rings + subtle breathing pulse
+      // -----------------------------------------------------------------------
+      const tB = clocks.baubles;
+      const bFocused = focusedTrinket === "baubles" || hoveredTrinket === "baubles";
+      const bScale = 1 + Math.sin(tB * (motionStyle === "pulse" ? 2.6 : 1.35)) * cfg.pulseAmp + (bFocused ? 0.04 : 0);
+
+      baublesRoot.setAttribute("transform", `scale(${bScale.toFixed(4)})`);
+      baublesGold.setAttribute("transform", `rotate(${(tB * cfg.baubleSpin).toFixed(2)})`);
+      baublesEmerald.setAttribute("transform", `rotate(${(-tB * cfg.baubleSpin * 0.82).toFixed(2)})`);
+      baublesCyan.setAttribute("transform", `rotate(${(tB * cfg.baubleSpin * 0.65).toFixed(2)})`);
+      baublesMagenta.setAttribute("transform", `rotate(${(-tB * cfg.baubleSpin * 1.15).toFixed(2)})`);
+
+      // -----------------------------------------------------------------------
+      // 2. CARTOGRAPHY — Drifting wireframe meridians + comet trace + halos
+      // -----------------------------------------------------------------------
+      const tC = clocks.cartography;
+      const cFocused = focusedTrinket === "cartography" || hoveredTrinket === "cartography";
+
+      const m1Rx = 10 + 32 * Math.abs(Math.sin(tC * 0.42));
+      const m2Rx = 10 + 32 * Math.abs(Math.cos(tC * 0.42));
+      cartoMeridian1.setAttribute("rx", m1Rx.toFixed(2));
+      cartoMeridian2.setAttribute("rx", m2Rx.toFixed(2));
+
+      const cometOffset = -(tC * 72) % (splineLength + 34);
+      cartoComet.setAttribute("stroke-dashoffset", cometOffset.toFixed(2));
+      cartoComet.setAttribute("stroke-width", cFocused ? "4.2" : "3.4");
+
+      cartoHalos.forEach((halo, idx) => {
+        const wave = 0.5 + 0.5 * Math.sin(tC * (motionStyle === "pulse" ? 3.2 : 1.9) + idx * 2.1);
+        const r = 5.5 + wave * (cFocused ? 5.2 : 3.6);
+        const alpha = (0.16 + wave * (cFocused ? 0.34 : 0.22)).toFixed(3);
+        halo.setAttribute("r", r.toFixed(2));
+        halo.setAttribute("fill", `rgba(45, 212, 191, ${alpha})`);
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. EMANATIONS — Subtle organic morphing polygon + traveling light dash
+      // -----------------------------------------------------------------------
+      const tE = clocks.emanations;
+      const eFocused = focusedTrinket === "emanations" || hoveredTrinket === "emanations";
+      const morphed = baseEmanPoints.map(([x, y], i) => {
+        const phase = tE * (motionStyle === "pulse" ? 2.4 : 1.25) + i * 0.9;
+        const amp = cfg.morphAmp * (eFocused ? 1.2 : 1.0);
+        const dx = Math.sin(phase) * amp;
+        const dy = Math.cos(phase * 0.85) * amp;
+        return `${(x + dx).toFixed(2)},${(y + dy).toFixed(2)}`;
+      }).join(" ");
+
+      const echoPts = baseEmanPoints.map(([x, y], i) => {
+        const cx = 64;
+        const cy = 64;
+        const scale = 0.78 + 0.08 * Math.sin(tE * 1.4);
+        const px = cx + (x - cx) * scale;
+        const py = cy + (y - cy) * scale;
+        return `${px.toFixed(2)},${py.toFixed(2)}`;
+      }).join(" ");
+
+      emanPoly.setAttribute("points", morphed);
+      emanDash.setAttribute("points", morphed);
+      emanEcho.setAttribute("points", echoPts);
+
+      const dashOffset = -(tE * 88) % (emanLength + 48);
+      emanDash.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+      emanDash.setAttribute("stroke-width", eFocused ? "4.3" : "3.5");
+
+      requestAnimationFrame(animate);
+    }
+
+    // Start animation loop on window load
+    window.addEventListener("load", () => {
+      lastTime = performance.now();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
