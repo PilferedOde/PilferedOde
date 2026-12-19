@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Chicago Bar Radar &mdash; 702 Establishments | PilferedOde</title>
+<title>Chicago Libations &mdash; 702 Establishments | PilferedOde</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -11,9 +11,9 @@
   body { background: #0b0e14; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
   #map { width: 100vw; height: 100vh; background: #0b0e14; }
   .dark-map-tiles .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(115%) saturate(80%); }
-  .top-stack { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 440px; }
+  .top-stack { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); z-index: 1000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: fit-content; max-width: calc(100vw - 156px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
   .top-stack > * { pointer-events: auto; }
-  .hud { background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); }
+  .hud { background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); width: fit-content; max-width: 100%; }
   .hud-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
   .hud-title-wrap { display: flex; align-items: center; gap: 8px; }
   .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: #00f0ff; box-shadow: 0 0 8px #00f0ff; flex-shrink: 0; }
@@ -22,7 +22,7 @@
   .hud-chevron { font-size: 12px; color: #8b949e; }
   .hud-body { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px; }
   .hud.collapsed .hud-body { display: none; }
-  .style-controls { display: flex; flex-direction: column; gap: 7px; background: rgba(22, 27, 34, 0.72); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 8px 10px; }
+  .style-controls { display: flex; flex-direction: column; gap: 7px; background: rgba(22, 27, 34, 0.72); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 8px 10px; width: 100%; }
   .control-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #c9d1d9; }
   .control-label { white-space: nowrap; font-weight: 600; color: #e6edf3; }
   .control-val { font-variant-numeric: tabular-nums; color: #00f0ff; font-weight: 700; min-width: 36px; text-align: right; }
@@ -30,24 +30,29 @@
   .color-pick-wrap { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; }
   .color-pick-wrap select { width: auto; min-width: 125px; padding: 4px 7px; font-size: 12px; background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; }
   input[type="color"] { width: 28px; height: 26px; border: 1px solid #30363d; border-radius: 6px; background: #161b22; cursor: pointer; padding: 1px; }
-  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hud-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
+  .checkbox-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #e6edf3; cursor: pointer; user-select: none; }
+  .checkbox-label input[type="checkbox"] { width: 15px; height: 15px; accent-color: #00f0ff; cursor: pointer; }
+  .reset-btn { background: #21262d; border: 1px solid #30363d; color: #f0f6fc; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: color 0.14s ease, border-color 0.14s ease; }
+  .reset-btn:hover { color: #00f0ff; border-color: #00f0ff; }
+  .hud-toolbar-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .hud-toolbar-row::-webkit-scrollbar { display: none; }
+  .hud-toolbar-row .pill-btn,
+  .hud-toolbar-row .reset-btn { padding: 5px 10px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
+  .hud-toolbar-row .checkbox-label { gap: 5px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; padding: 0 2px; }
+
   .pill-btn { background: #161b22; border: 1px solid #30363d; color: #ffffff; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease; }
   @media (hover: hover) { .pill-btn:hover, .pill-btn.active:hover { color: #ff6b00; border-color: #ff6b00; } }
   .pill-btn.tap-orange { color: #ff6b00; border-color: #ff6b00; background: rgba(255, 107, 0, 0.16); }
   .pill-btn.active:not(.tap-orange) { background: rgba(0, 240, 255, 0.16); border-color: #00f0ff; color: #00f0ff; }
   .bar-pin-label { background: rgba(13, 17, 23, 0.92); color: #f0f6fc; border: 1px solid rgba(0, 240, 255, 0.7); border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.65); pointer-events: none; }
-  .bottom-bar { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 8px; background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 7px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.75); max-width: 95vw; }
-  .action-btn { background: #21262d; border: 1px solid #30363d; color: #f0f6fc; border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; touch-action: manipulation; display: flex; align-items: center; gap: 6px; }
-  .action-btn:hover { border-color: #58a6ff; }
-  .action-btn.mode-street { background: #f0f6fc; color: #0b0e14; border-color: #fff; }
   .leaflet-popup-content-wrapper { background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 10px; }
   .leaflet-popup-tip { background: #161b22; }
   .pop-title { font-size: 14px; font-weight: 700; color: #f0f6fc; margin-bottom: 4px; }
   .pop-badge { display: inline-block; background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.45); color: #00f0ff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-bottom: 6px; margin-right: 4px; }
   .pop-row { font-size: 12px; color: #c9d1d9; margin: 2px 0; }
   .pop-muted { font-size: 11px; color: #8b949e; margin-top: 4px; }
-  @media (max-width: 640px) { .leaflet-control-zoom { display: none; } .top-stack { max-width: none; } }
-
+  @media (max-width: 640px) { .leaflet-control-zoom { display: none; } .top-stack { max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)); } }
   .back-btn {
     position: fixed;
     top: calc(12px + env(safe-area-inset-top));
@@ -69,14 +74,7 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   }
-  .back-btn:hover,
-  .back-btn:focus-visible {
-    color: #00f0ff;
-    border-color: #00f0ff;
-    background: rgba(13, 17, 23, 0.95);
-    outline: none;
-  }
-
+  .back-btn:hover, .back-btn:focus-visible { color: #00f0ff; border-color: #00f0ff; background: rgba(13, 17, 23, 0.95); outline: none; }
 </style>
 </head>
 <body class="dark-map-tiles">
@@ -86,7 +84,7 @@
     <div class="hud-header" id="hud-toggle">
       <div class="hud-title-wrap">
         <div class="pulse-dot"></div>
-        <span class="hud-title">Chicago Bar Radar</span>
+        <span class="hud-title">CHICAGO LIBATIONS</span>
         <span class="hud-badge" id="hud-count-badge">702</span>
       </div>
       <span class="hud-chevron" id="hud-chevron">&#9662;</span>
@@ -114,17 +112,18 @@
           </div>
         </div>
       </div>
-      <div class="filter-pills">
+      <div class="filter-pills hud-toolbar-row">
         <button class="pill-btn active" data-mode="all">All</button>
         <button class="pill-btn" data-mode="milestones">Milestones</button>
         <button class="pill-btn" data-mode="recent">Most Recent</button>
+        <label class="checkbox-label" for="chk-street">
+          <input type="checkbox" id="chk-street" />
+          <span>Streets</span>
+        </label>
+        <button type="button" class="reset-btn" id="btn-fit">Reset</button>
       </div>
     </div>
   </div>
-</div>
-<div class="bottom-bar">
-  <button class="action-btn" id="btn-theme">&#9788; Street Mode</button>
-  <button class="action-btn" id="btn-fit">&#8634; Reset View</button>
 </div>
 <div id="map"></div>
 <script>
@@ -132,12 +131,12 @@ const BARS = [[41.879732,-87.632799,"Ara On","Loop (Downtown)","8/3/2011","160 W
 const map = L.map("map", { zoomControl: true, preferCanvas: true }).setView([41.898, -87.645], 12);
 const esriGrayTiles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { attribution: "Tiles &copy; Esri", maxZoom: 16 });
 const esriStreetTiles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Tiles &copy; Esri", maxZoom: 19 });
-let isDarkMode = true;
+let isStreetMode = false;
 let dotSize = 5;
 let dotColor = "#00f0ff";
 let activePillMode = "all";
 esriGrayTiles.addTo(map);
-function getUniformDotStyle() { return { radius: dotSize, color: isDarkMode ? "#0b0e14" : "#ffffff", weight: 1.2, fillColor: dotColor, fillOpacity: 0.68 }; }
+function getUniformDotStyle() { return { radius: dotSize, color: isStreetMode ? "#ffffff" : "#0b0e14", weight: 1.2, fillColor: dotColor, fillOpacity: 0.68 }; }
 function buildPopupHtml(b, customBadge) {
   const place = b[2]; const dt = b[4]; const addr = b[5]; const num = b[6]; const approx = b[7];
   let badges = "";
@@ -181,11 +180,20 @@ document.querySelectorAll(".pill-btn").forEach(function(btn) {
   btn.addEventListener("touchstart", function() { btn.classList.add("tap-orange"); setTimeout(function() { btn.classList.remove("tap-orange"); }, 180); }, { passive: true });
   btn.addEventListener("click", function() { document.querySelectorAll(".pill-btn").forEach(function(b) { b.classList.remove("active"); }); btn.classList.add("active"); activePillMode = btn.getAttribute("data-mode"); applyFilters(activePillMode === "milestones"); });
 });
-const btnTheme = document.getElementById("btn-theme");
-btnTheme.addEventListener("click", function() {
-  isDarkMode = !isDarkMode;
-  if (isDarkMode) { map.removeLayer(esriStreetTiles); esriGrayTiles.addTo(map); document.body.classList.add("dark-map-tiles"); btnTheme.innerHTML = "&#9788; Street Mode"; btnTheme.classList.remove("mode-street"); dotColor = "#00f0ff"; }
-  else { map.removeLayer(esriGrayTiles); esriStreetTiles.addTo(map); document.body.classList.remove("dark-map-tiles"); btnTheme.innerHTML = "&#9790; Dark Mode"; btnTheme.classList.add("mode-street"); dotColor = "#0000ff"; }
+const chkStreet = document.getElementById("chk-street");
+chkStreet.addEventListener("change", function() {
+  isStreetMode = this.checked;
+  if (isStreetMode) {
+    map.removeLayer(esriGrayTiles);
+    esriStreetTiles.addTo(map);
+    document.body.classList.remove("dark-map-tiles");
+    dotColor = "#0000ff";
+  } else {
+    map.removeLayer(esriStreetTiles);
+    esriGrayTiles.addTo(map);
+    document.body.classList.add("dark-map-tiles");
+    dotColor = "#00f0ff";
+  }
   syncColorDropdown(dotColor); applyFilters(false);
 });
 document.getElementById("btn-fit").addEventListener("click", function() { map.setView([41.898, -87.645], 12); });
