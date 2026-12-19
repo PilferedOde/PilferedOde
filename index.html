@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>PilferedOde</title>
 
 <!-- Favicon -->
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="favicon.png" />
 
 <!-- Search Engine SEO -->
-<meta name="description" content="PilferedOde — Maps & Visual Experiments: Interactive GPS motorcycle ride replays, custom GIS maps, expressions, and neon generative artwork by Daniel Walker." />
+<meta name="description" content="PilferedOde â€” Maps & Visual Experiments: Interactive GPS motorcycle ride replays, custom GIS maps, expressions, and neon generative artwork by Daniel Walker." />
 <link rel="canonical" href="https://pilferedode.com/" />
 
 <!-- Link Preview Card (when texting or sharing the URL on iMessage/Social) -->
@@ -26,6 +26,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -48,10 +49,14 @@
   }
 
   h1 {
+    display: inline-block;
     font-size: 1.75rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: #f0f6fc;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .subtitle {
@@ -133,8 +138,8 @@
 
   .lightbox-close {
     position: absolute;
-    top: 16px;
-    right: 20px;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: #f0f6fc;
@@ -163,13 +168,117 @@
     color: #c9d1d9;
     text-align: center;
   }
+
+  /* Secret 3x3 Shape Keypad HUD */
+  .keypad-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(6, 8, 12, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .keypad-backdrop.open {
+    display: flex;
+  }
+
+  .keypad-hud {
+    background: rgba(13, 17, 23, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .keypad-dots {
+    display: flex;
+    gap: 12px;
+    height: 10px;
+    align-items: center;
+  }
+
+  .keypad-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .keypad-dot.filled {
+    background: #00f0ff;
+    border-color: #00f0ff;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+  }
+
+  .keypad-dot.error {
+    background: #ff4742;
+    border-color: #ff4742;
+    box-shadow: 0 0 8px rgba(255, 71, 66, 0.7);
+  }
+
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(3, 64px);
+    gap: 10px;
+  }
+
+  .shape-key {
+    background: rgba(22, 27, 34, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    color: #c9d1d9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease, transform 0.08s ease;
+  }
+
+  .shape-key:hover,
+  .shape-key:focus-visible {
+    border-color: #00f0ff;
+    color: #00f0ff;
+    background: rgba(0, 240, 255, 0.10);
+    outline: none;
+  }
+
+  .shape-key:active {
+    transform: scale(0.93);
+    background: rgba(0, 240, 255, 0.18);
+    border-color: #00f0ff;
+    color: #00f0ff;
+  }
+
+  .shape-key svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
 </style>
 </head>
 <body>
 
 <main>
   <header>
-    <h1>PilferedOde</h1>
+    <h1 id="site-title">PilferedOde</h1>
     <p class="subtitle">Expressions and visual experiments</p>
   </header>
 
@@ -227,7 +336,57 @@
   <div class="lightbox-caption" id="lb-caption"></div>
 </div>
 
+<!-- Secret 3x3 Shape Keypad HUD -->
+<div class="keypad-backdrop" id="keypadBackdrop" aria-hidden="true">
+  <div class="keypad-hud" id="keypadHud" role="dialog" aria-label="Sequence">
+    <div class="keypad-dots" id="keypadDots">
+      <span class="keypad-dot"></span>
+      <span class="keypad-dot"></span>
+      <span class="keypad-dot"></span>
+    </div>
+    <div class="keypad-grid">
+      <!-- Circle -->
+      <button class="shape-key" type="button" data-shape="circle" aria-label="Circle">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" /></svg>
+      </button>
+      <!-- Square -->
+      <button class="shape-key" type="button" data-shape="square" aria-label="Square">
+        <svg viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" /></svg>
+      </button>
+      <!-- Square rotated 45 deg (Diamond) -->
+      <button class="shape-key" type="button" data-shape="diamond" aria-label="Diamond">
+        <svg viewBox="0 0 32 32"><polygon points="16,5 27,16 16,27 5,16" /></svg>
+      </button>
+      <!-- Equilateral triangle pointed up -->
+      <button class="shape-key" type="button" data-shape="tri-up" aria-label="Triangle up">
+        <svg viewBox="0 0 32 32"><polygon points="16,6 27,25 5,25" /></svg>
+      </button>
+      <!-- Equilateral triangle pointed down -->
+      <button class="shape-key" type="button" data-shape="tri-down" aria-label="Triangle down">
+        <svg viewBox="0 0 32 32"><polygon points="5,7 27,7 16,26" /></svg>
+      </button>
+      <!-- Pentagon -->
+      <button class="shape-key" type="button" data-shape="pentagon" aria-label="Pentagon">
+        <svg viewBox="0 0 32 32"><polygon points="16,5 27,13 23,26 9,26 5,13" /></svg>
+      </button>
+      <!-- Isosceles right triangle -->
+      <button class="shape-key" type="button" data-shape="rt-tri" aria-label="Right triangle">
+        <svg viewBox="0 0 32 32"><polygon points="7,7 7,25 25,25" /></svg>
+      </button>
+      <!-- Isosceles right triangle flipped -->
+      <button class="shape-key" type="button" data-shape="rt-tri-flip" aria-label="Flipped right triangle">
+        <svg viewBox="0 0 32 32"><polygon points="25,7 25,25 7,25" /></svg>
+      </button>
+      <!-- Hexagon -->
+      <button class="shape-key" type="button" data-shape="hexagon" aria-label="Hexagon">
+        <svg viewBox="0 0 32 32"><polygon points="16,5 26,10.5 26,21.5 16,27 6,21.5 6,10.5" /></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
 <script>
+  // Art Lightbox
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lb-img');
   const lbCaption = document.getElementById('lb-caption');
@@ -251,6 +410,95 @@
       lightbox.classList.remove('open');
       lbImg.src = '';
     }
+  });
+
+  // Secret 3x3 Shape Keypad Trigger (triple-click or 1.5s hold on PilferedOde title)
+  const SECRET_CODE = ['circle', 'square', 'tri-up'];
+  const siteTitle = document.getElementById('site-title');
+  const keypadBackdrop = document.getElementById('keypadBackdrop');
+  const keypadDots = Array.from(document.querySelectorAll('#keypadDots .keypad-dot'));
+
+  let entered = [];
+  let locked = false;
+  let clickTimes = [];
+  let holdTimer = null;
+  let holdTriggered = false;
+
+  function updateDots(isError = false) {
+    keypadDots.forEach((dot, idx) => {
+      dot.classList.toggle('filled', !isError && idx < entered.length);
+      dot.classList.toggle('error', isError);
+    });
+  }
+
+  function openKeypad() {
+    entered = [];
+    locked = false;
+    updateDots(false);
+    keypadBackdrop.classList.add('open');
+    keypadBackdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeKeypad() {
+    entered = [];
+    locked = false;
+    updateDots(false);
+    keypadBackdrop.classList.remove('open');
+    keypadBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  siteTitle.addEventListener('pointerdown', () => {
+    holdTriggered = false;
+    holdTimer = setTimeout(() => {
+      holdTriggered = true;
+      openKeypad();
+    }, 1500);
+  });
+
+  siteTitle.addEventListener('pointerup', () => {
+    clearTimeout(holdTimer);
+    if (holdTriggered) return;
+    const now = performance.now();
+    clickTimes = clickTimes.filter(t => now - t < 650);
+    clickTimes.push(now);
+    if (clickTimes.length >= 3) {
+      clickTimes = [];
+      openKeypad();
+    }
+  });
+
+  siteTitle.addEventListener('pointercancel', () => clearTimeout(holdTimer));
+
+  // Tap/click outside the HUD dismisses it
+  keypadBackdrop.addEventListener('click', (e) => {
+    if (e.target === keypadBackdrop) closeKeypad();
+  });
+
+  // Shape key input
+  document.querySelectorAll('.shape-key').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (locked) return;
+      entered.push(btn.dataset.shape);
+      updateDots(false);
+
+      if (entered.length === SECRET_CODE.length) {
+        const match = SECRET_CODE.every((val, i) => val === entered[i]);
+        if (match) {
+          locked = true;
+          setTimeout(() => {
+            window.location.href = 'beta/';
+          }, 180);
+        } else {
+          locked = true;
+          updateDots(true);
+          setTimeout(() => {
+            entered = [];
+            locked = false;
+            updateDots(false);
+          }, 450);
+        }
+      }
+    });
   });
 </script>
 
