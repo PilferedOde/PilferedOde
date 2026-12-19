@@ -196,7 +196,32 @@ chkStreet.addEventListener("change", function() {
   }
   syncColorDropdown(dotColor); applyFilters(false);
 });
-document.getElementById("btn-fit").addEventListener("click", function() { map.setView([41.898, -87.645], 12); });
+document.getElementById("btn-fit").addEventListener("click", function() {
+  // 1. Reset map view & zoom
+  map.setView([41.898, -87.645], 12);
+  // 2. Reset Street Mode back to Dark Mode (unchecked)
+  if (isStreetMode) {
+    isStreetMode = false;
+    chkStreet.checked = false;
+    map.removeLayer(esriStreetTiles);
+    esriGrayTiles.addTo(map);
+    document.body.classList.add("dark-map-tiles");
+  }
+  // 3. Reset dot size to 5pt
+  dotSize = 5;
+  rngSize.value = "5";
+  valSize.textContent = "5pt";
+  // 4. Reset dot color to Tron Blue (#00f0ff)
+  dotColor = "#00f0ff";
+  syncColorDropdown(dotColor);
+  // 5. Reset pill selection to "All" (displays all 702 dots, clears any labels)
+  activePillMode = "all";
+  document.querySelectorAll(".pill-btn").forEach(function(b) {
+    b.classList.remove("active");
+    if (b.getAttribute("data-mode") === "all") b.classList.add("active");
+  });
+  applyFilters(false);
+});
 </script>
 </body>
 </html>
