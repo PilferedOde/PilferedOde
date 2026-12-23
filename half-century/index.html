@@ -368,10 +368,10 @@
       .master-panel.lab-open { width: calc(100vw - 24px); }
       .stop-card { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; }
     }
-      .home-pill {
+    .home-pill {
       position: fixed;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      left: max(14px, env(safe-area-inset-left));
+      top: 132px;
+      right: max(16px, env(safe-area-inset-right));
       z-index: 9999;
       display: inline-flex;
       align-items: center;
@@ -388,7 +388,7 @@
       font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.03em;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, top 0.12s ease;
     }
     .home-pill:hover {
       border-color: #00f0ff;
@@ -397,8 +397,10 @@
     }
     @media (max-width: 720px) {
       .home-pill {
-        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 116px);
-        left: max(12px, env(safe-area-inset-left));
+        top: max(12px, env(safe-area-inset-top)) !important;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: auto;
+        left: auto;
       }
     }
   </style>
@@ -998,6 +1000,19 @@
     let finaleSpinStartPitch = 0.0;
     const FINALE_TILT_PITCH = 0.42;
 
+    const homePillEl = document.querySelector(".home-pill");
+    const stopCardEl = document.getElementById("stop-card");
+    function positionHomePill() {
+      if (!homePillEl || !stopCardEl) return;
+      if (window.innerWidth > 720) {
+        const rect = stopCardEl.getBoundingClientRect();
+        homePillEl.style.top = Math.round(rect.bottom + 8) + "px";
+      } else {
+        homePillEl.style.top = "";
+      }
+    }
+    window.addEventListener("resize", positionHomePill);
+
     const stopSlider = document.getElementById("stop-slider");
     stopSlider.max = String(activeStops.length);
 
@@ -1018,6 +1033,7 @@
       document.getElementById("card-date").textContent = phaseText;
       document.getElementById("card-country").textContent = "Philippines";
       document.getElementById("card-cities").textContent = "Manila \u00b7 Southeast Asia";
+      positionHomePill();
     }
 
     function updateHUD(stop, countShown) {
@@ -1028,6 +1044,7 @@
       document.getElementById("card-date").textContent = stop.Date;
       document.getElementById("card-country").textContent = stop["Country/Distinctive Region"];
       document.getElementById("card-cities").textContent = stop.Cities;
+      positionHomePill();
     }
 
     function prepareNextLeg() {
@@ -1077,6 +1094,7 @@
       document.getElementById("card-date").textContent = "Tap any dot";
       document.getElementById("card-country").textContent = "All 50 Locales";
       document.getElementById("card-cities").textContent = "Drag to spin \u00b7 Tap a dot for details & date";
+      positionHomePill();
       cardDateEl.style.display = "inline";
       syncPlayButtonUI();
     }
