@@ -14,14 +14,13 @@
   .top-stack { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); z-index: 1000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: fit-content; max-width: calc(100vw - 156px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
   .top-stack > * { pointer-events: auto; }
   .hud { background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); width: fit-content; max-width: 100%; }
-  .hud-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
+  .hud-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; user-select: none; }
   .hud-title-wrap { display: flex; align-items: center; gap: 8px; }
   .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: #00f0ff; box-shadow: 0 0 8px #00f0ff; flex-shrink: 0; }
   .hud-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #00f0ff; }
   .hud-badge { background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(0, 240, 255, 0.4); color: #f0f6fc; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
   .hud-chevron { font-size: 12px; color: #8b949e; }
   .hud-body { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px; }
-  .hud.collapsed .hud-body { display: none; }
   .style-controls { display: flex; flex-direction: column; gap: 7px; background: rgba(22, 27, 34, 0.72); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 8px 10px; width: 100%; }
   .control-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: #c9d1d9; }
   .control-label { white-space: nowrap; font-weight: 600; color: #e6edf3; }
@@ -75,6 +74,10 @@
     transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   }
   .back-btn:hover, .back-btn:focus-visible { color: #00f0ff; border-color: #00f0ff; background: rgba(13, 17, 23, 0.95); outline: none; }
+  .studio-lab-panel { background: rgba(13, 17, 23, 0.72); border: 1px dashed rgba(0, 240, 255, 0.35); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .studio-lab-panel[hidden] { display: none; }
+  .studio-lab-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8b949e; }
+  .studio-lab-body { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 </style>
 </head>
 <body class="dark-map-tiles">
@@ -85,9 +88,9 @@
       <div class="hud-title-wrap">
         <div class="pulse-dot"></div>
         <span class="hud-title">CHICAGO LIBATIONS</span>
-        <span class="hud-badge" id="hud-count-badge">702</span>
+        
       </div>
-      <span class="hud-chevron" id="hud-chevron">&#9662;</span>
+      
     </div>
     <div class="hud-body">
       <div class="style-controls">
@@ -115,12 +118,17 @@
       <div class="filter-pills hud-toolbar-row">
         <button class="pill-btn active" data-mode="all">All</button>
         <button class="pill-btn" data-mode="milestones">Milestones</button>
-        <button class="pill-btn" data-mode="recent">Most Recent</button>
         <label class="checkbox-label" for="chk-street">
           <input type="checkbox" id="chk-street" />
           <span>Streets</span>
         </label>
         <button type="button" class="reset-btn" id="btn-fit">Reset</button>
+      </div>
+      <div class="studio-lab-panel" id="studio-lab-panel" hidden>
+        <div class="studio-lab-title">Studio Lab Controls</div>
+        <div class="studio-lab-body">
+          <button class="pill-btn" data-mode="recent">Most Recent</button>
+        </div>
       </div>
     </div>
   </div>
@@ -168,8 +176,6 @@ function applyFilters(autoZoom) {
   if (autoZoom && bounds.length > 0) { if (bounds.length === 1) { map.setView(bounds[0], 16); markerLayer.eachLayer(function(layer) { layer.openPopup(); }); } else { map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 }); } }
 }
 applyFilters(false);
-const hudBox = document.getElementById("hud-box"); const hudChevron = document.getElementById("hud-chevron");
-document.getElementById("hud-toggle").addEventListener("click", function() { const collapsed = hudBox.classList.toggle("collapsed"); hudChevron.innerHTML = collapsed ? "&#9656;" : "&#9662;"; });
 const rngSize = document.getElementById("rng-size"); const valSize = document.getElementById("val-size");
 rngSize.addEventListener("input", function() { dotSize = parseInt(this.value, 10) || 5; valSize.textContent = dotSize + "pt"; applyFilters(false); });
 const selColor = document.getElementById("sel-color"); const inpColor = document.getElementById("inp-color");
@@ -220,8 +226,64 @@ document.getElementById("btn-fit").addEventListener("click", function() {
     b.classList.remove("active");
     if (b.getAttribute("data-mode") === "all") b.classList.add("active");
   });
+  const labPanelReset = document.getElementById("studio-lab-panel");
+  if (labPanelReset) labPanelReset.hidden = true;
   applyFilters(false);
 });
+
+(function() {
+  const labPanel = document.getElementById("studio-lab-panel");
+  const titleEl = document.querySelector(".hud-title") || document.querySelector(".hud-title-wrap");
+  if (!labPanel) return;
+
+  function toggleLab() {
+    labPanel.hidden = !labPanel.hidden;
+  }
+
+  // Triple-click on HUD title
+  let clickTimes = [];
+  if (titleEl) {
+    titleEl.addEventListener("click", function(e) {
+      const now = Date.now();
+      clickTimes = clickTimes.filter(function(t) { return now - t < 700; });
+      clickTimes.push(now);
+      if (clickTimes.length >= 3) {
+        e.stopPropagation();
+        toggleLab();
+        clickTimes = [];
+      }
+    });
+
+    // 1.5-second long touch on mobile
+    let longPressTimer = null;
+    titleEl.addEventListener("touchstart", function() {
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(function() {
+        toggleLab();
+      }, 1500);
+    }, { passive: true });
+
+    const cancelLongPress = function() {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    };
+    titleEl.addEventListener("touchend", cancelLongPress, { passive: true });
+    titleEl.addEventListener("touchcancel", cancelLongPress, { passive: true });
+    titleEl.addEventListener("touchmove", cancelLongPress, { passive: true });
+  }
+
+  // Keyboard "A" (ignoring typing inside inputs/selects/textareas)
+  document.addEventListener("keydown", function(e) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A")) {
+      toggleLab();
+    }
+  });
+})();
+
 </script>
 </body>
 </html>
