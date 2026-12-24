@@ -1,1 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Insanity Dragons 001 | PilferedOde</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <meta property="og:title" content="Insanity Dragons 001 | PilferedOde" />
+  <meta property="og:description" content="Obsidian blueprint 3D camera tour of the 2023 River North origami dragon formations." />
+  <meta property="og:url" content="https://pilferedode.com/insanity-dragons-001/" />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0e14;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Standardized PilferedOde v1.1 Navigation Back Pill */
+    .home-pill {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e6edf3;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .home-pill:hover {
+      color: #00f0ff;
+      border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    /* Floating Dark Glass HUD (Top-Right) */
+    .hud-card {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      z-index: 30;
+      width: 268px;
+      max-width: calc(100vw - 28px);
+      border-radius: 12px;
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.72);
+      padding: 10px 14px;
+    }
+
+    .hud-card.collapsed .hud-body {
+      display: none;
+    }
+
+    .shot-pill {
+      flex: 1;
+      height: 26px;
+      border-radius: 999px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .shot-pill:hover {
+      border-color: #7dd3fc;
+      color: #f0f6fc;
+    }
+
+    .shot-pill.active {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
+
+    .ctrl-btn {
+      border-radius: 999px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
+
+    input[type="range"] {
+      accent-color: #00f0ff;
+      cursor: pointer;
+    }
+
+    /* Hidden Studio Lab Drawer */
+    .lab-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 240, 255, 0.22);
+    }
+
+    .lab-panel.open {
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0e14] text-[#e6edf3] select-none">
+  <!-- Full-bleed responsive HTML5 Canvas -->
+  <canvas id="scene"></canvas>
+
+  <!-- Standardized PilferedOde v1.1 Back Pill (Top-Left) -->
+  <a href="/" class="home-pill" aria-label="Back to PilferedOde">&#8592; PilferedOde</a>
+
+  <!-- Minimal Collapsible Floating HUD (Top-Right, zero bottom instruction hints) -->
+  <aside id="hud" class="hud-card" aria-label="Insanity Dragons 001 Controls">
+    <div class="flex items-center justify-between gap-2">
+      <div id="hud-title-trigger" class="cursor-pointer select-none min-w-0">
+        <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#58a6ff] leading-tight">PilferedOde</div>
+        <h1 class="text-[12.5px] font-bold uppercase tracking-[0.06em] text-[#f0f6fc] truncate">INSANITY DRAGONS 001</h1>
+      </div>
+      <button id="btn-collapse" type="button" aria-label="Toggle HUD" class="p-1.5 rounded-full text-[#8b949e] hover:text-[#f0f6fc] transition">
+        <span id="chev-icon" class="text-[11px] leading-none">&#9662;</span>
+      </button>
+    </div>
+
+    <div class="hud-body mt-2.5 pt-2.5 border-t border-white/10 space-y-2.5">
+      <!-- Current Shot Label -->
+      <div class="flex items-center justify-between text-[11px] tabular-nums">
+        <span id="shot-label" class="text-[#c9d1d9] truncate">High Aerial Spiral Overview</span>
+        <span id="shot-index" class="text-[#00f0ff] font-semibold ml-2">01/06</span>
+      </div>
+
+      <!-- Play / Pause -->
+      <div class="flex items-center gap-2">
+        <button id="btn-play" type="button" class="ctrl-btn active flex-1">&#10074;&#10074; Pause</button>
+      </div>
+
+      <!-- Shot Selector Pills (1-6) -->
+      <div class="flex items-center gap-1.5" role="group" aria-label="Camera Tour Shots">
+        <button type="button" class="shot-pill active" data-shot="0">1</button>
+        <button type="button" class="shot-pill" data-shot="1">2</button>
+        <button type="button" class="shot-pill" data-shot="2">3</button>
+        <button type="button" class="shot-pill" data-shot="3">4</button>
+        <button type="button" class="shot-pill" data-shot="4">5</button>
+        <button type="button" class="shot-pill" data-shot="5">6</button>
+      </div>
+
+      <!-- Hidden Studio Lab Controls (triple-click title, 1.5s long-press, or press 'A') -->
+      <div id="lab-panel" class="lab-panel space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#ff6b00]">Studio Lab Controls</div>
+
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-[11px] text-[#c9d1d9]">
+            <label for="rng-grid">Blueprint Grid Opacity</label>
+            <span id="val-grid" class="tabular-nums text-[#00f0ff] font-semibold">42%</span>
+          </div>
+          <input id="rng-grid" type="range" min="10" max="100" step="2" value="42" class="w-full h-1.5 bg-[#161b22] rounded-lg" />
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-[11px] text-[#c9d1d9]">
+            <label for="rng-outline">Dragon Outline Weight</label>
+            <span id="val-outline" class="tabular-nums text-[#00f0ff] font-semibold">1.8px</span>
+          </div>
+          <input id="rng-outline" type="range" min="0.8" max="3.4" step="0.1" value="1.8" class="w-full h-1.5 bg-[#161b22] rounded-lg" />
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-[11px] text-[#c9d1d9]">
+            <label for="rng-fill">Dragon Fill Opacity</label>
+            <span id="val-fill" class="tabular-nums text-[#00f0ff] font-semibold">28%</span>
+          </div>
+          <input id="rng-fill" type="range" min="0" max="75" step="2" value="28" class="w-full h-1.5 bg-[#161b22] rounded-lg" />
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-[11px] text-[#c9d1d9]">
+            <label for="rng-flash">Window Blue Flash Rate</label>
+            <span id="val-flash" class="tabular-nums text-[#00f0ff] font-semibold">1.0x</span>
+          </div>
+          <input id="rng-flash" type="range" min="0" max="3" step="0.1" value="1.0" class="w-full h-1.5 bg-[#161b22] rounded-lg" />
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="flex justify-between text-[11px] text-[#c9d1d9]">
+            <label for="rng-speed">Camera Tour Speed</label>
+            <span id="val-speed" class="tabular-nums text-[#00f0ff] font-semibold">1.0x</span>
+          </div>
+          <input id="rng-speed" type="range" min="0.25" max="2.5" step="0.05" value="1.0" class="w-full h-1.5 bg-[#161b22] rounded-lg" />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Studio Lab live parameters
+      const state = {
+        playing: true,
+        gridOpacity: 0.42,
+        dragonOutline: 1.8,
+        dragonFill: 0.28,
+        flashRate: 1.0,
+        tourSpeed: 1.0
+      };
+
+      // HUD & Progressive Disclosure
+      const hudEl = document.getElementById('hud');
+      const btnCollapse = document.getElementById('btn-collapse');
+      const chevIcon = document.getElementById('chev-icon');
+      const btnPlay = document.getElementById('btn-play');
+      const shotLabel = document.getElementById('shot-label');
+      const shotIndexEl = document.getElementById('shot-index');
+      const shotPills = Array.from(document.querySelectorAll('.shot-pill'));
+      const labPanel = document.getElementById('lab-panel');
+      const hudTitleTrigger = document.getElementById('hud-title-trigger');
+
+      // Auto-collapse on mobile <= 640px per PilferedOde Style Guide v1.1
+      if (window.innerWidth <= 640) {
+        hudEl.classList.add('collapsed');
+        chevIcon.innerHTML = '&#9656;';
+      }
+
+      btnCollapse.addEventListener('click', () => {
+        const collapsed = hudEl.classList.toggle('collapsed');
+        chevIcon.innerHTML = collapsed ? '&#9656;' : '&#9662;';
+      });
+
+      btnPlay.addEventListener('click', () => {
+        state.playing = !state.playing;
+        btnPlay.classList.toggle('active', state.playing);
+        btnPlay.innerHTML = state.playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+      });
+
+      function toggleLab() {
+        if (hudEl.classList.contains('collapsed')) {
+          hudEl.classList.remove('collapsed');
+          chevIcon.innerHTML = '&#9662;';
+        }
+        labPanel.classList.toggle('open');
+      }
+
+      // Trigger 1: Triple-click HUD title
+      let clickCount = 0;
+      let clickTimer = null;
+      hudTitleTrigger.addEventListener('click', () => {
+        clickCount++;
+        clearTimeout(clickTimer);
+        if (clickCount >= 3) {
+          clickCount = 0;
+          toggleLab();
+          return;
+        }
+        clickTimer = setTimeout(() => { clickCount = 0; }, 550);
+      });
+
+      // Trigger 2: 1.5s mobile long-press on HUD title
+      let pressTimer = null;
+      hudTitleTrigger.addEventListener('touchstart', () => {
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => { toggleLab(); }, 1500);
+      }, { passive: true });
+      hudTitleTrigger.addEventListener('touchend', () => { clearTimeout(pressTimer); }, { passive: true });
+      hudTitleTrigger.addEventListener('touchmove', () => { clearTimeout(pressTimer); }, { passive: true });
+
+      // Trigger 3: Press 'A' on keyboard
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'a' || e.key === 'A') {
+          if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+          toggleLab();
+        }
+      });
+
+      // Studio Lab slider bindings
+      const rngGrid = document.getElementById('rng-grid');
+      const valGrid = document.getElementById('val-grid');
+      rngGrid.addEventListener('input', (e) => {
+        state.gridOpacity = Number(e.target.value) / 100;
+        valGrid.textContent = e.target.value + '%';
+      });
+
+      const rngOutline = document.getElementById('rng-outline');
+      const valOutline = document.getElementById('val-outline');
+      rngOutline.addEventListener('input', (e) => {
+        state.dragonOutline = Number(e.target.value);
+        valOutline.textContent = state.dragonOutline.toFixed(1) + 'px';
+      });
+
+      const rngFill = document.getElementById('rng-fill');
+      const valFill = document.getElementById('val-fill');
+      rngFill.addEventListener('input', (e) => {
+        state.dragonFill = Number(e.target.value) / 100;
+        valFill.textContent = e.target.value + '%';
+      });
+
+      const rngFlash = document.getElementById('rng-flash');
+      const valFlash = document.getElementById('val-flash');
+      rngFlash.addEventListener('input', (e) => {
+        state.flashRate = Number(e.target.value);
+        valFlash.textContent = state.flashRate.toFixed(1) + 'x';
+      });
+
+      const rngSpeed = document.getElementById('rng-speed');
+      const valSpeed = document.getElementById('val-speed');
+      rngSpeed.addEventListener('input', (e) => {
+        state.tourSpeed = Number(e.target.value);
+        valSpeed.textContent = state.tourSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+      });
+
+      // Deterministic pseudo-random helper for consistent building windows & formations
+      function hash2(n, seed) {
+        const s = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      // Clean right-handed 3D projection camera (Y is strictly UP, floor at y=0, windows at z=+420)
+      const cam = {
+        x: -90,
+        y: 380,
+        z: -430,
+        targetX: -20,
+        targetY: 8,
+        targetZ: 50,
+        fov: 560
+      };
+
+      function buildBasis() {
+        let fx = cam.targetX - cam.x;
+        let fy = cam.targetY - cam.y;
+        let fz = cam.targetZ - cam.z;
+        const fLen = Math.hypot(fx, fy, fz) || 1;
+        fx /= fLen; fy /= fLen; fz /= fLen;
+
+        // World Up = (0, 1, 0)
+        // Right = normalize(forward x worldUp) -> (-fz, 0, fx)
+        let rx = -fz;
+        let ry = 0;
+        let rz = fx;
+        const rLen = Math.hypot(rx, rz) || 1;
+        rx /= rLen; rz /= rLen;
+
+        // CamUp = right x forward (strictly +Y right-side up)
+        const ux = ry * fz - rz * fy;
+        const uy = rz * fx - rx * fz;
+        const uz = rx * fy - ry * fx;
+
+        return { fx, fy, fz, rx, ry, rz, ux, uy, uz };
+      }
+
+      function projectPoint(wx, wy, wz, basis) {
+        const dx = wx - cam.x;
+        const dy = wy - cam.y;
+        const dz = wz - cam.z;
+
+        const cz = dx * basis.fx + dy * basis.fy + dz * basis.fz;
+        if (cz <= 12) return null;
+
+        const cx = dx * basis.rx + dy * basis.ry + dz * basis.rz;
+        const cy = dx * basis.ux + dy * basis.uy + dz * basis.uz;
+
+        const scale = cam.fov / cz;
+        return {
+          x: width * 0.5 + cx * scale,
+          y: height * 0.5 - cy * scale,
+          depth: cz,
+          scale: scale
+        };
+      }
+
+      // Fixed 6-Shot Looping Camera Tour
+      const SHOTS = [
+        {
+          name: 'High Aerial Spiral Overview',
+          x: -95, y: 385, z: -435,
+          targetX: -20, targetY: 6, targetZ: 48,
+          fov: 540, morphMs: 3600, holdMs: 2200
+        },
+        {
+          name: 'Low Floor-Level Entry Column',
+          x: -255, y: 40, z: -315,
+          targetX: -120, targetY: 16, targetZ: -10,
+          fov: 600, morphMs: 3400, holdMs: 2000
+        },
+        {
+          name: 'Central Spiral Core Orbit',
+          x: 68, y: 120, z: -158,
+          targetX: -115, targetY: 12, targetZ: -5,
+          fov: 575, morphMs: 3600, holdMs: 2400
+        },
+        {
+          name: 'Pole & Right Battalion Sweep',
+          x: 168, y: 102, z: -175,
+          targetX: 10, targetY: 36, targetZ: 135,
+          fov: 560, morphMs: 3600, holdMs: 2100
+        },
+        {
+          name: 'Ground-Level Wide Skyline',
+          x: -48, y: 54, z: -265,
+          targetX: 8, targetY: 82, targetZ: 460,
+          fov: 545, morphMs: 3800, holdMs: 2800
+        },
+        {
+          name: 'Slow Pull-Back Aerial Reveal',
+          x: 148, y: 345, z: -450,
+          targetX: -20, targetY: 10, targetZ: 60,
+          fov: 525, morphMs: 3800, holdMs: 1800
+        }
+      ];
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      let shotIdx = 0;
+      let phase = 'hold';
+      let phaseElapsed = 0;
+      let camFrom = { ...SHOTS[0] };
+
+      function updateShotUI(idx) {
+        shotLabel.textContent = SHOTS[idx].name;
+        shotIndexEl.textContent = String(idx + 1).padStart(2, '0') + '/06';
+        shotPills.forEach((pill, i) => pill.classList.toggle('active', i === idx));
+      }
+
+      function jumpToShot(idx, instant = false) {
+        shotIdx = (idx + SHOTS.length) % SHOTS.length;
+        updateShotUI(shotIdx);
+        if (instant) {
+          const s = SHOTS[shotIdx];
+          cam.x = s.x; cam.y = s.y; cam.z = s.z;
+          cam.targetX = s.targetX; cam.targetY = s.targetY; cam.targetZ = s.targetZ;
+          cam.fov = s.fov;
+          phase = 'hold';
+          phaseElapsed = 0;
+        } else {
+          camFrom = {
+            x: cam.x, y: cam.y, z: cam.z,
+            targetX: cam.targetX, targetY: cam.targetY, targetZ: cam.targetZ,
+            fov: cam.fov
+          };
+          phase = 'morph';
+          phaseElapsed = 0;
+        }
+      }
+
+      shotPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          jumpToShot(Number(pill.dataset.shot), false);
+        });
+      });
+
+      // Layered River North High-Rises outside the floor-to-ceiling windows
+      const BUILDINGS = [];
+      const bDefs = [
+        // Back layer (deeper atmospheric steel-blue)
+        { x: -540, z: 760, w: 125, d: 90, h: 560, layer: 1 },
+        { x: -370, z: 790, w: 145, d: 100, h: 640, layer: 1 },
+        { x: -160, z: 830, w: 150, d: 110, h: 690, layer: 1 },
+        { x: 55,   z: 810, w: 140, d: 100, h: 620, layer: 1 },
+        { x: 255,  z: 770, w: 150, d: 105, h: 660, layer: 1 },
+        { x: 465,  z: 785, w: 135, d: 95, h: 590, layer: 1 },
+        // Front layer (sharper translucent silhouettes)
+        { x: -455, z: 620, w: 110, d: 85, h: 460, layer: 0 },
+        { x: -305, z: 585, w: 118, d: 85, h: 515, layer: 0 },
+        { x: -155, z: 650, w: 132, d: 95, h: 585, layer: 0 },
+        { x: -10,  z: 605, w: 112, d: 90, h: 485, layer: 0 },
+        { x: 140,  z: 645, w: 126, d: 95, h: 565, layer: 0 },
+        { x: 295,  z: 590, w: 122, d: 85, h: 470, layer: 0 },
+        { x: 445,  z: 635, w: 112, d: 90, h: 530, layer: 0 }
+      ];
+
+      bDefs.forEach((b, bi) => {
+        const windows = [];
+        const cols = Math.floor(b.w / 22);
+        const rows = Math.floor(b.h / 26);
+        for (let r = 1; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const hVal = hash2(bi * 100 + r * 17 + c, 19);
+            if (hVal > 0.72) {
+              const colorPick = hash2(bi * 31 + r * 7 + c * 5, 83);
+              const color = colorPick > 0.66 ? '#bae6fd' : (colorPick > 0.33 ? '#7dd3fc' : '#00f0ff');
+              windows.push({
+                rx: -b.w / 2 + 12 + c * 22,
+                ry: r * 26,
+                color,
+                isFlasher: hash2(bi * 50 + r * 11 + c * 3, 73) > 0.76,
+                phase: hash2(bi * 20 + r + c, 41) * Math.PI * 2,
+                speed: 0.7 + hash2(bi * 13 + r * 3 + c, 59) * 1.4
+              });
+            }
+          }
+        }
+        BUILDINGS.push({ ...b, windows });
+      });
+
+      // Five Origami Dragon Formations across the floor
+      const DRAGONS = [];
+      function addDragon(x, z, yaw, scale, wingAngle, pitch, seed) {
+        DRAGONS.push({ x, y: 0, z, yaw, scale, wingAngle, pitch, seed });
+      }
+
+      // 1. Tight central spiral core around (-115, -5)
+      const spiralCount = 46;
+      for (let i = 0; i < spiralCount; i++) {
+        const t = i / (spiralCount - 1);
+        const angle = t * Math.PI * 5.2;
+        const radius = 14 + t * 102;
+        const x = -115 + Math.cos(angle) * radius;
+        const z = -5 + Math.sin(angle) * radius;
+        const yaw = Math.atan2(Math.sin(angle + 1.45), Math.cos(angle + 1.45));
+        const scale = 0.64 + t * 0.42;
+        const wingAngle = 0.35 + Math.sin(i * 0.9) * 0.45;
+        const pitch = -0.08 + Math.cos(i * 0.7) * 0.12;
+        addDragon(x, z, yaw, scale, wingAngle, pitch, 100 + i);
+      }
+
+      // 2. Long curving single-file entry column from bottom-left toward spiral
+      const colCount = 24;
+      for (let i = 0; i < colCount; i++) {
+        const t = i / (colCount - 1);
+        const x = -255 + t * 120 + Math.sin(t * Math.PI * 1.1) * -28;
+        const z = -325 + t * 230;
+        const nextT = Math.min(1, t + 0.04);
+        const nx = -255 + nextT * 120 + Math.sin(nextT * Math.PI * 1.1) * -28;
+        const nz = -325 + nextT * 230;
+        const yaw = Math.atan2(nz - z, nx - x);
+        const scale = 0.96 - t * 0.14;
+        const wingAngle = 0.42 + Math.sin(i * 0.65) * 0.38;
+        addDragon(x, z, yaw, scale, wingAngle, 0.05, 300 + i);
+      }
+
+      // 3. Dense left battalion cluster behind & left of pole (pole at x=45, z=95)
+      let bIdx = 0;
+      for (let row = 0; row < 8; row++) {
+        const cols = 3 + row;
+        for (let c = 0; c < cols; c++) {
+          const spread = (c - (cols - 1) / 2) * 24;
+          const x = -55 + spread - row * 12 + (hash2(bIdx, 7) - 0.5) * 6;
+          const z = 115 + row * 24 + (hash2(bIdx, 13) - 0.5) * 6;
+          const yaw = 1.25 + (hash2(bIdx, 29) - 0.5) * 0.35;
+          const scale = 0.72 + hash2(bIdx, 31) * 0.34;
+          const wingAngle = 0.25 + hash2(bIdx, 37) * 0.65;
+          addDragon(x, z, yaw, scale, wingAngle, -0.05, 500 + bIdx);
+          bIdx++;
+        }
+      }
+
+      // 4. Sweeping right-side wing arc curving around past the pole (rear pole-wrap column)
+      const arcCount = 18;
+      for (let i = 0; i < arcCount; i++) {
+        const t = i / (arcCount - 1);
+        const ang = -0.5 + t * 2.15;
+        const rInner = 115;
+        const rOuter = 142;
+        const x1 = 35 + Math.cos(ang) * rInner;
+        const z1 = 95 + Math.sin(ang) * rInner;
+        const x2 = 35 + Math.cos(ang) * rOuter;
+        const z2 = 95 + Math.sin(ang) * rOuter;
+        const yaw = ang + Math.PI * 0.5;
+        addDragon(x1, z1, yaw, 0.82 + (i % 3) * 0.08, 0.32 + Math.sin(i) * 0.35, 0.04, 700 + i * 2);
+        addDragon(x2, z2, yaw, 0.78 + ((i + 1) % 3) * 0.09, 0.5 + Math.cos(i) * 0.32, -0.04, 701 + i * 2);
+      }
+
+      // 5. Second fanning platoon cluster on the mid-right
+      let pIdx = 0;
+      for (let row = 0; row < 6; row++) {
+        const cols = 2 + row;
+        for (let c = 0; c < cols; c++) {
+          const spread = (c - (cols - 1) / 2) * 23;
+          const x = 195 + row * 12 + (hash2(pIdx, 43) - 0.5) * 6;
+          const z = 45 + spread + (hash2(pIdx, 47) - 0.5) * 6;
+          const yaw = -2.65 + (hash2(pIdx, 53) - 0.5) * 0.32;
+          const scale = 0.68 + hash2(pIdx, 59) * 0.3;
+          const wingAngle = 0.3 + hash2(pIdx, 61) * 0.55;
+          addDragon(x, z, yaw, scale, wingAngle, 0.02, 900 + pIdx);
+          pIdx++;
+        }
+      }
+
+      // Draw Tron Legacy atmospheric backdrop (obsidian -> cold steel-blue horizon fog)
+      function drawAtmosphere() {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, '#0b0e14');
+        bgGrad.addColorStop(0.36, '#0d1524');
+        bgGrad.addColorStop(0.62, 'rgba(30, 58, 95, 0.68)');
+        bgGrad.addColorStop(0.76, 'rgba(12, 24, 42, 0.85)');
+        bgGrad.addColorStop(1, '#0b0e14');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle backlit horizon bloom inspired by Tron Legacy
+        const glowGrad = ctx.createRadialGradient(
+          width * 0.5, height * 0.42, 10,
+          width * 0.5, height * 0.42, Math.max(width, height) * 0.62
+        );
+        glowGrad.addColorStop(0, 'rgba(125, 211, 252, 0.14)');
+        glowGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.06)');
+        glowGrad.addColorStop(1, 'rgba(11, 14, 20, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Clean minimal architectural blueprint line helper (zero jitter/boil)
+      function cleanLine(x1, y1, x2, y2, color, lineWidth) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      // Clean minimal architectural floor grid + faint reflective glow beneath swarm & pole
+      function drawFloor(basis) {
+        const minX = -380, maxX = 380;
+        const minZ = -380, maxZ = 420;
+        const stepX = 38;
+        const stepZ = 40;
+
+        // Faint reflective radial glow beneath the spiral & central pole
+        const swarmCenter = projectPoint(-45, 0, 45, basis);
+        if (swarmCenter) {
+          const rad = Math.max(80, Math.min(420, swarmCenter.scale * 240));
+          const rGrad = ctx.createRadialGradient(
+            swarmCenter.x, swarmCenter.y, rad * 0.05,
+            swarmCenter.x, swarmCenter.y, rad
+          );
+          rGrad.addColorStop(0, 'rgba(125, 211, 252, 0.14)');
+          rGrad.addColorStop(0.55, 'rgba(0, 240, 255, 0.05)');
+          rGrad.addColorStop(1, 'rgba(11, 14, 20, 0)');
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.arc(swarmCenter.x, swarmCenter.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const alphaBase = state.gridOpacity;
+        ctx.lineCap = 'butt';
+
+        // Depth grid lines (running toward the windows)
+        for (let x = minX, idx = 0; x <= maxX; x += stepX, idx++) {
+          const p1 = projectPoint(x, 0, minZ, basis);
+          const p2 = projectPoint(x, 0, maxZ, basis);
+          if (!p1 || !p2) continue;
+          const isMajor = idx % 4 === 0;
+          const a = isMajor ? alphaBase * 0.85 : alphaBase * 0.38;
+          const col = isMajor ? `rgba(125, 211, 252, ${a.toFixed(3)})` : `rgba(56, 189, 248, ${a.toFixed(3)})`;
+          cleanLine(p1.x, p1.y, p2.x, p2.y, col, isMajor ? 1.0 : 0.65);
+        }
+
+        // Cross grid lines with subtle perspective depth fade
+        for (let z = minZ, r = 0; z <= maxZ; z += stepZ, r++) {
+          const p1 = projectPoint(minX, 0, z, basis);
+          const p2 = projectPoint(maxX, 0, z, basis);
+          if (!p1 || !p2) continue;
+          const depthFade = 1 - Math.max(0, Math.min(0.65, (z - minZ) / (maxZ - minZ) * 0.65));
+          const isMajor = r % 4 === 0;
+          const a = (isMajor ? alphaBase * 0.78 : alphaBase * 0.32) * depthFade;
+          const col = isMajor ? `rgba(125, 211, 252, ${a.toFixed(3)})` : `rgba(56, 189, 248, ${a.toFixed(3)})`;
+          cleanLine(p1.x, p1.y, p2.x, p2.y, col, isMajor ? 0.95 : 0.6);
+        }
+      }
+
+      // Layered obsidian/steel-blue River North skyline + soft translucent neon ice-blue window flashes
+      function drawWindowsAndSkyline(basis, timeSec) {
+        const winZ = 420;
+        const minX = -460, maxX = 460;
+        const winTop = 340;
+
+        // Draw high-rises back-to-front
+        BUILDINGS.forEach((b) => {
+          const x1 = b.x - b.w * 0.5;
+          const x2 = b.x + b.w * 0.5;
+          const z1 = b.z - b.d * 0.5;
+          const y1 = -20;
+          const y2 = b.h;
+
+          const bl = projectPoint(x1, y1, z1, basis);
+          const br = projectPoint(x2, y1, z1, basis);
+          const tl = projectPoint(x1, y2, z1, basis);
+          const tr = projectPoint(x2, y2, z1, basis);
+          if (!bl || !br || !tl || !tr) return;
+
+          // Translucent obsidian/steel-blue silhouette fill
+          ctx.fillStyle = b.layer === 1 ? 'rgba(14, 24, 42, 0.52)' : 'rgba(11, 18, 30, 0.76)';
+          ctx.beginPath();
+          ctx.moveTo(bl.x, bl.y);
+          ctx.lineTo(tl.x, tl.y);
+          ctx.lineTo(tr.x, tr.y);
+          ctx.lineTo(br.x, br.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp thin blueprint building outline
+          const outCol = b.layer === 1 ? 'rgba(125, 211, 252, 0.16)' : 'rgba(125, 211, 252, 0.30)';
+          cleanLine(bl.x, bl.y, tl.x, tl.y, outCol, 0.85);
+          cleanLine(br.x, br.y, tr.x, tr.y, outCol, 0.85);
+          cleanLine(tl.x, tl.y, tr.x, tr.y, outCol, 0.95);
+
+          // High-rise windows softly pulsing/flashing in translucent neon ice-blue
+          b.windows.forEach((w) => {
+            const wp = projectPoint(b.x + w.rx, w.ry, z1, basis);
+            if (!wp) return;
+            const wSize = Math.max(1.5, Math.min(4.8, wp.scale * 3.8));
+            const hSize = wSize * 1.25;
+
+            if (w.isFlasher && state.flashRate > 0) {
+              const wave = Math.sin(timeSec * w.speed * state.flashRate + w.phase);
+              const intensity = Math.max(0, (wave - 0.15) / 0.85);
+              if (intensity > 0.05) {
+                ctx.save();
+                ctx.fillStyle = w.color;
+                ctx.globalAlpha = 0.20 + intensity * 0.65;
+                if (intensity > 0.55) {
+                  ctx.shadowColor = '#00f0ff';
+                  ctx.shadowBlur = 10 * intensity;
+                }
+                ctx.fillRect(wp.x - wSize * 0.5, wp.y - hSize * 0.5, wSize, hSize);
+                ctx.restore();
+              } else {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+                ctx.fillRect(wp.x - wSize * 0.5, wp.y - hSize * 0.5, wSize, hSize);
+              }
+            } else {
+              ctx.fillStyle = b.layer === 1 ? 'rgba(125, 211, 252, 0.12)' : 'rgba(125, 211, 252, 0.20)';
+              ctx.fillRect(wp.x - wSize * 0.5, wp.y - hSize * 0.5, wSize, hSize);
+            }
+          });
+        });
+
+        // Clean minimal floor-to-ceiling window mullions
+        const mullionCount = 8;
+        for (let i = 0; i <= mullionCount; i++) {
+          const x = minX + (i / mullionCount) * (maxX - minX);
+          const pBot = projectPoint(x, 0, winZ, basis);
+          const pTop = projectPoint(x, winTop, winZ, basis);
+          if (!pBot || !pTop) continue;
+          cleanLine(pBot.x, pBot.y, pTop.x, pTop.y, 'rgba(125, 211, 252, 0.34)', 1.25);
+        }
+
+        // Window sill & header frame
+        const sillL = projectPoint(minX, 0, winZ, basis);
+        const sillR = projectPoint(maxX, 0, winZ, basis);
+        if (sillL && sillR) {
+          cleanLine(sillL.x, sillL.y, sillR.x, sillR.y, 'rgba(0, 240, 255, 0.45)', 1.4);
+        }
+        const headL = projectPoint(minX, winTop, winZ, basis);
+        const headR = projectPoint(maxX, winTop, winZ, basis);
+        if (headL && headR) {
+          cleanLine(headL.x, headL.y, headR.x, headR.y, 'rgba(125, 211, 252, 0.36)', 1.3);
+        }
+      }
+
+      // Single vertical chrome/metal pole rendered with clean minimalist blueprint vector lines
+      function drawPole(basis) {
+        const px = 45;
+        const pz = 95;
+        const bot = projectPoint(px, 0, pz, basis);
+        const top = projectPoint(px, 340, pz, basis);
+        if (!bot || !top) return;
+
+        // Subtle base glow on floor
+        const flangeR = Math.max(12, bot.scale * 22);
+        const fGrad = ctx.createRadialGradient(bot.x, bot.y, 2, bot.x, bot.y, flangeR * 2.2);
+        fGrad.addColorStop(0, 'rgba(186, 230, 253, 0.25)');
+        fGrad.addColorStop(1, 'rgba(11, 14, 20, 0)');
+        ctx.fillStyle = fGrad;
+        ctx.beginPath();
+        ctx.arc(bot.x, bot.y, flangeR * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Circular base flange
+        const ringSteps = 28;
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let i = 0; i <= ringSteps; i++) {
+          const a = (i / ringSteps) * Math.PI * 2;
+          const p = projectPoint(px + Math.cos(a) * 16, 0.5, pz + Math.sin(a) * 16, basis);
+          if (!p) continue;
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+
+        // Double-edge blueprint outline + subtle vertical highlight
+        const halfW = Math.max(2.2, bot.scale * 3.8);
+        cleanLine(bot.x - halfW, bot.y, top.x - halfW, top.y, 'rgba(125, 211, 252, 0.62)', 1.1);
+        cleanLine(bot.x + halfW, bot.y, top.x + halfW, top.y, 'rgba(125, 211, 252, 0.62)', 1.1);
+        cleanLine(bot.x, bot.y, top.x, top.y, 'rgba(240, 246, 252, 0.72)', 0.9);
+      }
+
+      // Draw a single 3D faceted origami dragon with translucent white fills & heavier glowing white outlines
+      function drawOrigamiDragon(d, basis) {
+        const s = 15 * d.scale;
+        const cy = Math.cos(d.yaw);
+        const sy = Math.sin(d.yaw);
+        const cp = Math.cos(d.pitch);
+        const sp = Math.sin(d.pitch);
+
+        function toWorld(lx, ly, lz) {
+          const px = lx * cp - ly * sp;
+          const py = lx * sp + ly * cp;
+          const pz = lz;
+          const wx = d.x + px * cy - pz * sy;
+          const wz = d.z + px * sy + pz * cy;
+          return projectPoint(wx, d.y + py, wz, basis);
+        }
+
+        const wLift = Math.sin(d.wingAngle) * s * 1.18;
+        const wSpan = Math.cos(d.wingAngle) * s * 1.25;
+
+        const baseCenter = toWorld(0, s * 0.25, 0);
+        const belly      = toWorld(0, s * 0.02, 0);
+        const neckBase   = toWorld(s * 0.42, s * 0.35, 0);
+        const headTip    = toWorld(s * 0.85, s * 1.05, 0);
+        const beakTip    = toWorld(s * 1.08, s * 0.92, 0);
+        const tailBase   = toWorld(-s * 0.42, s * 0.34, 0);
+        const tailTip    = toWorld(-s * 0.95, s * 1.12, 0);
+        const leftWing   = toWorld(-s * 0.08, s * 0.42 + wLift, -wSpan);
+        const rightWing  = toWorld(-s * 0.08, s * 0.42 + wLift,  wSpan);
+
+        if (!baseCenter || !belly || !neckBase || !headTip || !beakTip || !tailBase || !tailTip || !leftWing || !rightWing) {
+          return;
+        }
+
+        // Translucent white polygon fills with subtle facet shading
+        const fBase = state.dragonFill;
+        const fillTri = (a, b, c, shadeMult) => {
+          const alpha = Math.max(0, Math.min(0.85, fBase * shadeMult));
+          if (alpha <= 0.005) return;
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(c.x, c.y);
+          ctx.closePath();
+          ctx.fill();
+        };
+
+        fillTri(belly, neckBase, leftWing,  1.02);
+        fillTri(belly, tailBase, leftWing,  0.76);
+        fillTri(belly, neckBase, rightWing, 1.32);
+        fillTri(belly, tailBase, rightWing, 0.92);
+        fillTri(neckBase, headTip, beakTip, 1.28);
+        fillTri(tailBase, tailTip, baseCenter, 0.82);
+
+        // Heavier crisp electric-white outlines with subtle ice-cyan outer glow (Tron Legacy pop)
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(0.85, Math.min(state.dragonOutline * 1.35, state.dragonOutline * baseCenter.scale * 0.95));
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(186, 230, 253, 0.65)';
+        ctx.shadowBlur = Math.min(12, Math.max(4, baseCenter.scale * 7.5));
+
+        const seg = (a, b) => {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        };
+
+        seg(neckBase, leftWing);
+        seg(tailBase, leftWing);
+        seg(neckBase, rightWing);
+        seg(tailBase, rightWing);
+        seg(belly, neckBase);
+        seg(belly, tailBase);
+        seg(neckBase, headTip);
+        seg(headTip, beakTip);
+        seg(tailBase, tailTip);
+        ctx.restore();
+      }
+
+      // Main 60fps render loop
+      let lastTs = 0;
+      let totalTime = 0;
+
+      function animate(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        totalTime += dt;
+
+        // Smooth fixed 6-shot camera tour
+        if (state.playing) {
+          phaseElapsed += dt * 1000 * state.tourSpeed;
+          const targetShot = SHOTS[shotIdx];
+
+          if (phase === 'morph') {
+            const rawT = Math.min(1, phaseElapsed / targetShot.morphMs);
+            const e = easeInOutCubic(rawT);
+            cam.x = camFrom.x + (targetShot.x - camFrom.x) * e;
+            cam.y = camFrom.y + (targetShot.y - camFrom.y) * e;
+            cam.z = camFrom.z + (targetShot.z - camFrom.z) * e;
+            cam.targetX = camFrom.targetX + (targetShot.targetX - camFrom.targetX) * e;
+            cam.targetY = camFrom.targetY + (targetShot.targetY - camFrom.targetY) * e;
+            cam.targetZ = camFrom.targetZ + (targetShot.targetZ - camFrom.targetZ) * e;
+            cam.fov = camFrom.fov + (targetShot.fov - camFrom.fov) * e;
+
+            if (rawT >= 1) {
+              phase = 'hold';
+              phaseElapsed = 0;
+            }
+          } else {
+            cam.x = targetShot.x + Math.sin(totalTime * 0.4) * 3.5;
+            cam.y = targetShot.y + Math.cos(totalTime * 0.32) * 2.0;
+            if (phaseElapsed >= targetShot.holdMs) {
+              jumpToShot((shotIdx + 1) % SHOTS.length, false);
+            }
+          }
+        }
+
+        // Layer 0: Obsidian & slate-blue atmospheric backdrop
+        drawAtmosphere();
+
+        const basis = buildBasis();
+
+        // Layer 1: River North skyline & floor-to-ceiling windows
+        drawWindowsAndSkyline(basis, totalTime);
+
+        // Layer 2: Minimal architectural blueprint floor grid
+        drawFloor(basis);
+
+        // Layer 3: Vertical pole
+        drawPole(basis);
+
+        // Layer 4: Sort origami dragons back-to-front & render in electric white
+        const sortedDragons = DRAGONS.map((d) => {
+          const p = projectPoint(d.x, d.y, d.z, basis);
+          return { d, depth: p ? p.depth : -1 };
+        }).filter((item) => item.depth > 0);
+        sortedDragons.sort((a, b) => b.depth - a.depth);
+
+        for (let i = 0; i < sortedDragons.length; i++) {
+          drawOrigamiDragon(sortedDragons[i].d, basis);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        updateShotUI(0);
+        jumpToShot(0, true);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
