@@ -1,1 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Lost &amp; Found | PilferedOde</title>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/favicon.png" />
+<meta property="og:title" content="Lost &amp; Found | PilferedOde" />
+<meta property="og:description" content="Lost &amp; Found — territorial musings. Interactive Emanation." />
+<meta property="og:image" content="https://pilferedode.com/ART/moto-2026-regional-neon.jpg" />
+<meta property="og:url" content="https://pilferedode.com/lost-and-found/" />
+<meta property="og:type" content="website" />
+<style>
+  /* ==========================================================================
+     PILFEREDODE v1.1 — OBSIDIAN DESIGN SYSTEM
+     ========================================================================== */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
 
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #0b0e14;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Full-bleed interactive canvas */
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    cursor: default;
+    touch-action: none;
+  }
+
+  /* Top-Left Minimal HUD Title Chip */
+  .title-chip {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    z-index: 9998;
+    background: rgba(13, 17, 23, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 6px 13px;
+    color: #f0f6fc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.72);
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+
+  /* Top-Right Navigation Back Pill */
+  .home-pill {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    z-index: 9999;
+    border-radius: 999px;
+    padding: 6px 12px;
+    background: rgba(13, 17, 23, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e6edf3;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .home-pill:hover,
+  .home-pill:focus-visible {
+    border-color: #00f0ff;
+    color: #00f0ff;
+    background: rgba(13, 17, 23, 0.94);
+    outline: none;
+  }
+
+  /* Hidden Studio Lab Controls Drawer */
+  .lab-drawer {
+    position: fixed;
+    top: calc(max(14px, env(safe-area-inset-top)) + 42px);
+    left: max(14px, env(safe-area-inset-left));
+    z-index: 9997;
+    width: 280px;
+    max-width: calc(100vw - 28px);
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .lab-drawer.open {
+    display: flex;
+  }
+
+  .lab-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .lab-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #00f0ff;
+  }
+
+  .lab-close {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #c9d1d9;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .lab-close:hover {
+    border-color: #00f0ff;
+    color: #00f0ff;
+  }
+
+  .lab-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .lab-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #c9d1d9;
+  }
+
+  .lab-row label {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .lab-val {
+    font-variant-numeric: tabular-nums;
+    color: #00f0ff;
+    font-weight: 700;
+    min-width: 40px;
+    text-align: right;
+    font-size: 11.5px;
+  }
+
+  .lab-select-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lab-select {
+    flex: 1;
+    min-width: 0;
+    background: #161b22;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .lab-select:focus {
+    border-color: #00f0ff;
+  }
+
+  .lab-range {
+    width: 100%;
+    accent-color: #00f0ff;
+    cursor: pointer;
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    flex: 1;
+    background: #161b22;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    border-color: #00f0ff;
+    color: #00f0ff;
+  }
+
+  .pill-btn.active {
+    background: rgba(0, 240, 255, 0.14);
+    border-color: #00f0ff;
+    color: #00f0ff;
+  }
+
+  .pill-btn.compact {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+  }
+
+  .lab-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 2px 0;
+  }
+
+  .lab-meta {
+    font-size: 11px;
+    color: #8b949e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lab-meta strong {
+    color: #e6edf3;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top-Left Minimal HUD Title Chip (Triple-click or 1.5s hold to open Studio Lab) -->
+  <div class="title-chip" id="title-chip">LOST &amp; FOUND</div>
+
+  <!-- Top-Right Navigation Back Pill -->
+  <a href="/" class="home-pill" aria-label="Back to PilferedOde">&#8592; PilferedOde</a>
+
+  <!-- Hidden Studio Lab Controls Drawer -->
+  <aside class="lab-drawer" id="lab-drawer" aria-label="Studio Lab Controls">
+    <div class="lab-header">
+      <span class="lab-title">STUDIO LAB CONTROLS</span>
+      <button class="lab-close" id="lab-close" aria-label="Close Studio Lab">&times;</button>
+    </div>
+
+    <!-- Discovered Layer Status & Selector -->
+    <div class="lab-group">
+      <div class="lab-meta">
+        <strong id="lbl-active-file">Loading...</strong>
+        <span id="lbl-layer-count">0 layers</span>
+      </div>
+      <div class="lab-select-row">
+        <select id="sel-overlay" class="lab-select"></select>
+        <button class="pill-btn compact" id="btn-shuffle">Random Layer</button>
+      </div>
+    </div>
+
+    <!-- Reveal Mode Toggle -->
+    <div class="lab-group">
+      <div class="lab-row">
+        <label>Reveal Mode</label>
+      </div>
+      <div class="pill-row">
+        <button class="pill-btn" id="btn-mode-peephole">Peephole</button>
+        <button class="pill-btn" id="btn-mode-trail">Fog Trail</button>
+      </div>
+    </div>
+
+    <!-- Loupe Radius -->
+    <div class="lab-group">
+      <div class="lab-row">
+        <label for="rng-radius">Radius</label>
+        <span class="lab-val" id="val-radius">64px</span>
+      </div>
+      <input type="range" id="rng-radius" class="lab-range" min="18" max="140" step="1" value="64" />
+    </div>
+
+    <!-- Edge Softness -->
+    <div class="lab-group">
+      <div class="lab-row">
+        <label for="rng-softness">Edge Softness</label>
+        <span class="lab-val" id="val-softness">45%</span>
+      </div>
+      <input type="range" id="rng-softness" class="lab-range" min="0" max="100" step="1" value="45" />
+    </div>
+
+    <!-- Touch Offset Y -->
+    <div class="lab-group">
+      <div class="lab-row">
+        <label for="rng-offset">Touch Offset Y</label>
+        <span class="lab-val" id="val-offset">-44px</span>
+      </div>
+      <input type="range" id="rng-offset" class="lab-range" min="-90" max="0" step="1" value="-44" />
+    </div>
+
+    <!-- Trail Fade Speed (Visible only in Fog Trail mode) -->
+    <div class="lab-group hidden" id="group-trail-fade">
+      <div class="lab-row">
+        <label for="rng-fade">Trail Fade Speed</label>
+        <span class="lab-val" id="val-fade">0.018</span>
+      </div>
+      <input type="range" id="rng-fade" class="lab-range" min="1" max="100" step="1" value="18" />
+    </div>
+
+    <div class="lab-divider"></div>
+
+    <!-- Actions -->
+    <div class="pill-row">
+      <button class="pill-btn" id="btn-relock">Re-Lock</button>
+      <button class="pill-btn" id="btn-copy">Copy Config</button>
+    </div>
+  </aside>
+
+  <!-- Main Interactive Artwork Canvas -->
+  <canvas id="stage"></canvas>
+
+<script>
+(() => {
+  /* ==========================================================================
+     1. CONFIGURATION BLOCK
+        baseImage and every overlay in overlaysFolder should share the exact
+        same pixel dimensions for 1:1 alignment.
+     ========================================================================== */
+  const CONFIG = {
+    baseImage: 'lost-and-found.png',
+    githubOwner: 'pilferedode',
+    githubRepo: 'PilferedOde',
+    overlaysFolder: 'lost-and-found/overlays',
+    overlaysRelPath: 'overlays',
+    fallbackOverlays: [
+      'overlays/layer-001.png',
+      'overlays/layer-002.png'
+    ],
+    mode: 'peephole',        // 'peephole' | 'trail'
+    radius: 64,              // CSS pixels (range 18–140)
+    softness: 0.45,          // 0.0 (hard edge) to 1.0 (full feather)
+    touchOffsetY: -44,       // px vertical offset on touch devices (negative = above finger)
+    trailFadeSpeed: 0.018,   // fog recovery rate when mode === 'trail'
+    tripleTapWindowMs: 700   // max ms between 1st and 3rd tap
+  };
+
+  /* ==========================================================================
+     2. STATE & CANVAS SETUP
+     ========================================================================== */
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  // Offscreen compositing canvases (matched to imgRect display dimensions)
+  const compCanvas = document.createElement('canvas');
+  const compCtx = compCanvas.getContext('2d');
+
+  const trailCanvas = document.createElement('canvas');
+  const trailCtx = trailCanvas.getContext('2d');
+
+  // Viewport & layout state
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Exact contain rectangle for the artwork in CSS pixels
+  let imgRect = { x: 0, y: 0, w: 0, h: 0 };
+
+  // Discovered overlays & image assets
+  let discoveredOverlays = [...CONFIG.fallbackOverlays];
+  let baseSource = null;
+  let overlaySource = null;
+  let currentOverlayIdx = 0;
+
+  // Interaction & reveal state (locked by default)
+  let isUnlocked = false;
+  let pointerActive = false;
+  let pointerIsTouch = false;
+  let targetX = 0;
+  let targetY = 0;
+  let smoothX = 0;
+  let smoothY = 0;
+  let loupeAlpha = 0;
+  let targetAlpha = 0;
+
+  // Triple-tap detection state (artwork)
+  let tapTimes = [];
+  let lastTapPos = { x: 0, y: 0 };
+
+  /* ==========================================================================
+     3. PROCEDURAL SANDBOX FALLBACKS (1600x1000)
+        Used automatically if local relative image files aren't available.
+     ========================================================================== */
+  function createFallbackBase() {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 1000;
+    const g = c.getContext('2d');
+
+    // Dark hardwood floor planks
+    g.fillStyle = '#1c1512';
+    g.fillRect(0, 0, 1600, 1000);
+    for (let y = 0; y < 1000; y += 56) {
+      g.fillStyle = (Math.floor(y / 56) % 2 === 0) ? '#221915' : '#19120f';
+      g.fillRect(0, y, 1600, 54);
+      g.strokeStyle = 'rgba(0,0,0,0.45)';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(1600, y);
+      g.stroke();
+    }
+
+    // Abstract colorful smeared fabric/relics cluster
+    const blobs = [
+      { x: 260, y: 450, rx: 190, ry: 95, rot: -0.4, color: 'rgba(56, 224, 240, 0.78)' },
+      { x: 540, y: 470, rx: 140, ry: 85, rot: 0.25, color: 'rgba(245, 206, 52, 0.85)' },
+      { x: 690, y: 210, rx: 170, ry: 70, rot: -0.2, color: 'rgba(232, 24, 98, 0.82)' },
+      { x: 880, y: 440, rx: 220, ry: 110, rot: 0.35, color: 'rgba(20, 22, 28, 0.88)' },
+      { x: 1160, y: 310, rx: 130, ry: 75, rot: -0.5, color: 'rgba(116, 152, 174, 0.76)' },
+      { x: 1260, y: 690, rx: 165, ry: 100, rot: 0.2, color: 'rgba(245, 247, 250, 0.86)' },
+      { x: 910, y: 790, rx: 180, ry: 75, rot: -0.3, color: 'rgba(240, 244, 248, 0.80)' },
+      { x: 600, y: 790, rx: 160, ry: 60, rot: 0.45, color: 'rgba(46, 212, 232, 0.72)' },
+      { x: 460, y: 690, rx: 95, ry: 45, rot: -0.15, color: 'rgba(242, 32, 148, 0.84)' },
+      { x: 1230, y: 500, rx: 80, ry: 60, rot: 0.1, color: 'rgba(218, 28, 38, 0.82)' }
+    ];
+
+    g.save();
+    g.filter = 'blur(18px)';
+    for (const b of blobs) {
+      g.save();
+      g.translate(b.x, b.y);
+      g.rotate(b.rot);
+      g.fillStyle = b.color;
+      g.beginPath();
+      g.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+
+    // Crisp "Lost & Found" cardboard box in the upper-right
+    g.save();
+    g.translate(1220, 95);
+    // Box shadow
+    g.fillStyle = 'rgba(0,0,0,0.52)';
+    g.beginPath();
+    g.ellipse(65, 118, 105, 26, -0.06, 0, Math.PI * 2);
+    g.fill();
+
+    // Box interior
+    g.fillStyle = '#6f5c43';
+    g.beginPath();
+    g.moveTo(-45, 0);
+    g.lineTo(95, -18);
+    g.lineTo(148, 30);
+    g.lineTo(8, 48);
+    g.closePath();
+    g.fill();
+
+    // Front face
+    g.fillStyle = '#b99f79';
+    g.beginPath();
+    g.moveTo(8, 48);
+    g.lineTo(148, 30);
+    g.lineTo(140, 122);
+    g.lineTo(14, 134);
+    g.closePath();
+    g.fill();
+
+    // Left face
+    g.fillStyle = '#977f5e';
+    g.beginPath();
+    g.moveTo(-45, 0);
+    g.lineTo(8, 48);
+    g.lineTo(14, 134);
+    g.lineTo(-34, 86);
+    g.closePath();
+    g.fill();
+
+    // Hand-drawn Sharpie "Lost & Found" text
+    g.save();
+    g.translate(78, 82);
+    g.rotate(-0.11);
+    g.fillStyle = '#141414';
+    g.font = 'bold 24px "Comic Sans MS", "Marker Felt", cursive, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('Lost & Found', 0, 0);
+    // Handle cutout
+    g.fillStyle = '#181410';
+    g.fillRect(-20, 18, 40, 9);
+    g.restore();
+    g.restore();
+
+    return c;
+  }
+
+  function createFallbackOverlay(index) {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 1000;
+    const g = c.getContext('2d');
+
+    // Overlay 1: vibrant neon-lime (#a4ff6b), Overlay 2: vibrant neon-magenta (#ff5bff)
+    const palette = ['#a4ff6b', '#ff5bff', '#00f0ff', '#ffaa00', '#9d6bff'];
+    g.fillStyle = palette[index % palette.length];
+    g.fillRect(0, 0, 1600, 1000);
+    return c;
+  }
+
+  function loadImageAsset(src, fallbackFactory) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          resolve(img);
+        } else {
+          resolve(fallbackFactory());
+        }
+      };
+      img.onerror = () => resolve(fallbackFactory());
+      img.src = src;
+    });
+  }
+
+  /* ==========================================================================
+     5. AUTOMATIC GITHUB FOLDER DISCOVERY & ASSET LOADING
+     ========================================================================== */
+  async function discoverGitHubOverlays() {
+    const apiUrl = `https://api.github.com/repos/${CONFIG.githubOwner}/${CONFIG.githubRepo}/contents/${CONFIG.overlaysFolder}`;
+    try {
+      const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github.v3+json' } });
+      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      const items = await res.json();
+      if (!Array.isArray(items)) throw new Error('Unexpected API payload');
+
+      const imgRegex = /\.(png|jpe?g|webp|gif)$/i;
+      const found = items
+        .filter(item => item && item.type === 'file' && imgRegex.test(item.name))
+        .map(item => `${CONFIG.overlaysRelPath}/${encodeURIComponent(item.name)}`);
+
+      if (found.length > 0) {
+        return found;
+      }
+    } catch (_) {
+      // Offline, rate-limited, or local file:// — silently fall back
+    }
+    return [...CONFIG.fallbackOverlays];
+  }
+
+  function populateOverlayDropdown() {
+    selOverlay.innerHTML = '';
+    discoveredOverlays.forEach((path, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      const rawName = decodeURIComponent(path.split('/').pop() || path);
+      opt.textContent = rawName;
+      selOverlay.appendChild(opt);
+    });
+    const count = discoveredOverlays.length;
+    lblLayerCount.textContent = `${count} ${count === 1 ? 'layer' : 'layers'}`;
+  }
+
+  async function loadOverlay(index) {
+    if (discoveredOverlays.length === 0) return;
+    currentOverlayIdx = ((index % discoveredOverlays.length) + discoveredOverlays.length) % discoveredOverlays.length;
+    const path = discoveredOverlays[currentOverlayIdx];
+    const displayName = decodeURIComponent(path.split('/').pop() || path);
+    lblActiveFile.textContent = displayName;
+    selOverlay.value = String(currentOverlayIdx);
+
+    overlaySource = await loadImageAsset(path, () => createFallbackOverlay(currentOverlayIdx));
+    clearTrail();
+  }
+
+  function clearTrail() {
+    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+  }
+
+  async function initAssets() {
+    const [baseImg, overlaysList] = await Promise.all([
+      loadImageAsset(CONFIG.baseImage, createFallbackBase),
+      discoverGitHubOverlays()
+    ]);
+
+    baseSource = baseImg;
+    discoveredOverlays = overlaysList;
+    computeImgRect();
+    populateOverlayDropdown();
+
+    const randomStartIdx = Math.floor(Math.random() * discoveredOverlays.length);
+    await loadOverlay(randomStartIdx);
+  }
+
+  /* ==========================================================================
+     6. POINTER, TOUCH & TRIPLE-TAP LOGIC
+     ========================================================================== */
+  function isInsideArtwork(clientX, clientY) {
+    return (
+      clientX >= imgRect.x &&
+      clientX <= imgRect.x + imgRect.w &&
+      clientY >= imgRect.y &&
+      clientY <= imgRect.y + imgRect.h
+    );
+  }
+
+  function getRevealPoint(clientX, clientY, isTouch) {
+    return {
+      x: clientX,
+      y: isTouch ? clientY + CONFIG.touchOffsetY : clientY
+    };
+  }
+
+  function stampTrail(clientX, clientY, isTouch) {
+    if (!isUnlocked || CONFIG.mode !== 'trail') return;
+    const pt = getRevealPoint(clientX, clientY, isTouch);
+    const lx = (pt.x - imgRect.x) * dpr;
+    const ly = (pt.y - imgRect.y) * dpr;
+    const r = CONFIG.radius * dpr;
+    const innerR = r * Math.max(0, 1 - CONFIG.softness);
+
+    const grad = trailCtx.createRadialGradient(lx, ly, innerR, lx, ly, r);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+    trailCtx.save();
+    trailCtx.globalCompositeOperation = 'source-over';
+    trailCtx.fillStyle = grad;
+    trailCtx.beginPath();
+    trailCtx.arc(lx, ly, r, 0, Math.PI * 2);
+    trailCtx.fill();
+    trailCtx.restore();
+  }
+
+  function registerArtworkTap(clientX, clientY, isTouch) {
+    if (!isInsideArtwork(clientX, clientY)) return;
+    const now = performance.now();
+    const dist = Math.hypot(clientX - lastTapPos.x, clientY - lastTapPos.y);
+
+    // Reset sequence if too far from previous tap
+    if (tapTimes.length > 0 && dist > 75) {
+      tapTimes = [];
+    }
+
+    tapTimes.push(now);
+    lastTapPos = { x: clientX, y: clientY };
+
+    // Keep only taps inside the configured time window
+    tapTimes = tapTimes.filter(t => now - t <= CONFIG.tripleTapWindowMs);
+
+    if (tapTimes.length >= 3) {
+      tapTimes = [];
+      isUnlocked = true;
+
+      // Immediately fade in the reveal circle right at the activation spot
+      const pt = getRevealPoint(clientX, clientY, isTouch);
+      targetX = pt.x;
+      targetY = pt.y;
+      smoothX = pt.x;
+      smoothY = pt.y;
+      pointerActive = true;
+      pointerIsTouch = isTouch;
+      targetAlpha = 1;
+
+      if (CONFIG.mode === 'trail') {
+        stampTrail(clientX, clientY, isTouch);
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const isTouch = e.pointerType === 'touch';
+    pointerIsTouch = isTouch;
+
+    if (!isUnlocked) {
+      registerArtworkTap(e.clientX, e.clientY, isTouch);
+      return;
+    }
+
+    if (isInsideArtwork(e.clientX, e.clientY)) {
+      const pt = getRevealPoint(e.clientX, e.clientY, isTouch);
+      targetX = pt.x;
+      targetY = pt.y;
+      if (!pointerActive) {
+        smoothX = pt.x;
+        smoothY = pt.y;
+      }
+      pointerActive = true;
+      targetAlpha = 1;
+      if (CONFIG.mode === 'trail') {
+        stampTrail(e.clientX, e.clientY, isTouch);
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const isTouch = e.pointerType === 'touch';
+    if (!isUnlocked) return;
+
+    // On touch, only track while finger is down; on mouse, track freely on hover
+    if (isTouch && !pointerActive) return;
+
+    if (isInsideArtwork(e.clientX, e.clientY)) {
+      const pt = getRevealPoint(e.clientX, e.clientY, isTouch);
+      targetX = pt.x;
+      targetY = pt.y;
+      if (!pointerActive) {
+        smoothX = pt.x;
+        smoothY = pt.y;
+      }
+      pointerActive = true;
+      targetAlpha = 1;
+      if (CONFIG.mode === 'trail') {
+        stampTrail(e.clientX, e.clientY, isTouch);
+      }
+    } else if (!isTouch) {
+      targetAlpha = 0;
+    }
+  });
+
+  function handlePointerRelease(e) {
+    if (e.pointerType === 'touch') {
+      pointerActive = false;
+      targetAlpha = 0;
+    }
+  }
+
+  window.addEventListener('pointerup', handlePointerRelease);
+  window.addEventListener('pointercancel', handlePointerRelease);
+  canvas.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'touch') {
+      pointerActive = false;
+      targetAlpha = 0;
+    }
+  });
+
+  /* ==========================================================================
+     7. RENDER LOOP (60FPS COMPOSITING)
+     ========================================================================== */
+  function render() {
+    // Obsidian background
+    ctx.fillStyle = '#0b0e14';
+    ctx.fillRect(0, 0, vw, vh);
+
+    if (baseSource && overlaySource && imgRect.w > 0 && imgRect.h > 0) {
+      // Smoothly interpolate loupe position & alpha
+      smoothX += (targetX - smoothX) * 0.35;
+      smoothY += (targetY - smoothY) * 0.35;
+      loupeAlpha += (targetAlpha - loupeAlpha) * 0.16;
+      if (loupeAlpha < 0.004 && targetAlpha === 0) loupeAlpha = 0;
+
+      // 1. Draw the clear base painting onto the main canvas
+      ctx.drawImage(baseSource, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+
+      // 2. Prepare the top overlay on the offscreen compositing canvas
+      const cw = compCanvas.width;
+      const ch = compCanvas.height;
+      compCtx.globalCompositeOperation = 'source-over';
+      compCtx.clearRect(0, 0, cw, ch);
+      compCtx.drawImage(overlaySource, 0, 0, cw, ch);
+
+      // 3. Punch out the reveal mask if unlocked
+      if (isUnlocked) {
+        if (CONFIG.mode === 'peephole') {
+          if (loupeAlpha > 0.005) {
+            const lx = (smoothX - imgRect.x) * dpr;
+            const ly = (smoothY - imgRect.y) * dpr;
+            const r = CONFIG.radius * dpr;
+            const innerR = r * Math.max(0, 1 - CONFIG.softness);
+
+            const grad = compCtx.createRadialGradient(lx, ly, innerR, lx, ly, r);
+            grad.addColorStop(0, `rgba(0, 0, 0, ${loupeAlpha.toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            compCtx.globalCompositeOperation = 'destination-out';
+            compCtx.fillStyle = grad;
+            compCtx.beginPath();
+            compCtx.arc(lx, ly, r, 0, Math.PI * 2);
+            compCtx.fill();
+          }
+        } else {
+          // Fog Trail Mode: gradually fade persistent trail mask back to opaque
+          trailCtx.save();
+          trailCtx.globalCompositeOperation = 'destination-out';
+          trailCtx.fillStyle = `rgba(0, 0, 0, ${CONFIG.trailFadeSpeed.toFixed(4)})`;
+          trailCtx.fillRect(0, 0, cw, ch);
+          trailCtx.restore();
+
+          // Punch out the trail mask from the overlay
+          compCtx.globalCompositeOperation = 'destination-out';
+          compCtx.drawImage(trailCanvas, 0, 0, cw, ch);
+        }
+      }
+
+      // 4. Composite the masked overlay pixel-for-pixel over the base painting
+      ctx.drawImage(compCanvas, imgRect.x, imgRect.y, imgRect.w, imgRect.h);
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  /* ==========================================================================
+     8. HIDDEN STUDIO LAB CONTROLS (TRIPLE-CLICK TITLE / 1.5s HOLD / PRESS 'A')
+     ========================================================================== */
+  const titleChip = document.getElementById('title-chip');
+  const labDrawer = document.getElementById('lab-drawer');
+  const labClose = document.getElementById('lab-close');
+  const lblActiveFile = document.getElementById('lbl-active-file');
+  const lblLayerCount = document.getElementById('lbl-layer-count');
+  const selOverlay = document.getElementById('sel-overlay');
+  const btnShuffle = document.getElementById('btn-shuffle');
+  const btnModePeephole = document.getElementById('btn-mode-peephole');
+  const btnModeTrail = document.getElementById('btn-mode-trail');
+  const rngRadius = document.getElementById('rng-radius');
+  const valRadius = document.getElementById('val-radius');
+  const rngSoftness = document.getElementById('rng-softness');
+  const valSoftness = document.getElementById('val-softness');
+  const rngOffset = document.getElementById('rng-offset');
+  const valOffset = document.getElementById('val-offset');
+  const groupTrailFade = document.getElementById('group-trail-fade');
+  const rngFade = document.getElementById('rng-fade');
+  const valFade = document.getElementById('val-fade');
+  const btnRelock = document.getElementById('btn-relock');
+  const btnCopy = document.getElementById('btn-copy');
+
+  function toggleLab(forceState) {
+    const next = typeof forceState === 'boolean' ? forceState : !labDrawer.classList.contains('open');
+    labDrawer.classList.toggle('open', next);
+  }
+
+  // Trigger 1: Triple-click on LOST & FOUND title chip
+  let titleClicks = [];
+  titleChip.addEventListener('click', () => {
+    const now = performance.now();
+    titleClicks.push(now);
+    titleClicks = titleClicks.filter(t => now - t <= 650);
+    if (titleClicks.length >= 3) {
+      titleClicks = [];
+      toggleLab();
+    }
+  });
+
+  // Trigger 2: 1.5-second long-press on LOST & FOUND title chip (mobile)
+  let holdTimer = null;
+  titleChip.addEventListener('pointerdown', () => {
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      toggleLab(true);
+    }, 1500);
+  });
+  const cancelHold = () => clearTimeout(holdTimer);
+  titleChip.addEventListener('pointerup', cancelHold);
+  titleChip.addEventListener('pointerleave', cancelHold);
+  titleChip.addEventListener('pointercancel', cancelHold);
+
+  // Trigger 3: Press 'A' on keyboard
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (e.key === 'a' || e.key === 'A') {
+      toggleLab();
+    }
+  });
+
+  labClose.addEventListener('click', () => toggleLab(false));
+
+  selOverlay.addEventListener('change', (e) => {
+    loadOverlay(parseInt(e.target.value, 10));
+  });
+
+  btnShuffle.addEventListener('click', () => {
+    if (discoveredOverlays.length <= 1) return;
+    let nextIdx = currentOverlayIdx;
+    while (nextIdx === currentOverlayIdx) {
+      nextIdx = Math.floor(Math.random() * discoveredOverlays.length);
+    }
+    loadOverlay(nextIdx);
+  });
+
+  function syncModeUI() {
+    const isPeep = CONFIG.mode === 'peephole';
+    btnModePeephole.classList.toggle('active', isPeep);
+    btnModeTrail.classList.toggle('active', !isPeep);
+    groupTrailFade.classList.toggle('hidden', isPeep);
+    clearTrail();
+  }
+
+  btnModePeephole.addEventListener('click', () => {
+    CONFIG.mode = 'peephole';
+    syncModeUI();
+  });
+
+  btnModeTrail.addEventListener('click', () => {
+    CONFIG.mode = 'trail';
+    syncModeUI();
+  });
+
+  rngRadius.value = String(CONFIG.radius);
+  valRadius.textContent = `${CONFIG.radius}px`;
+  rngRadius.addEventListener('input', (e) => {
+    CONFIG.radius = parseInt(e.target.value, 10);
+    valRadius.textContent = `${CONFIG.radius}px`;
+  });
+
+  rngSoftness.value = String(Math.round(CONFIG.softness * 100));
+  valSoftness.textContent = `${Math.round(CONFIG.softness * 100)}%`;
+  rngSoftness.addEventListener('input', (e) => {
+    const pct = parseInt(e.target.value, 10);
+    CONFIG.softness = pct / 100;
+    valSoftness.textContent = `${pct}%`;
+  });
+
+  rngOffset.value = String(CONFIG.touchOffsetY);
+  valOffset.textContent = `${CONFIG.touchOffsetY}px`;
+  rngOffset.addEventListener('input', (e) => {
+    CONFIG.touchOffsetY = parseInt(e.target.value, 10);
+    valOffset.textContent = `${CONFIG.touchOffsetY}px`;
+  });
+
+  const fadeSliderInit = Math.max(1, Math.min(100, Math.round(CONFIG.trailFadeSpeed * 1000)));
+  rngFade.value = String(fadeSliderInit);
+  valFade.textContent = CONFIG.trailFadeSpeed.toFixed(3);
+  rngFade.addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    CONFIG.trailFadeSpeed = v / 1000;
+    valFade.textContent = CONFIG.trailFadeSpeed.toFixed(3);
+  });
+
+  btnRelock.addEventListener('click', () => {
+    isUnlocked = false;
+    pointerActive = false;
+    targetAlpha = 0;
+    loupeAlpha = 0;
+    tapTimes = [];
+    clearTrail();
+  });
+
+  btnCopy.addEventListener('click', () => {
+    const jsonText = JSON.stringify(CONFIG, null, 2);
+    const ta = document.createElement('textarea');
+    ta.value = jsonText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      btnCopy.textContent = 'Copied!';
+      btnCopy.classList.add('active');
+      setTimeout(() => {
+        btnCopy.textContent = 'Copy Config';
+        btnCopy.classList.remove('active');
+      }, 1400);
+    } catch (_) {
+      btnCopy.textContent = 'Copy Failed';
+      setTimeout(() => { btnCopy.textContent = 'Copy Config'; }, 1400);
+    }
+    document.body.removeChild(ta);
+  });
+
+  /* ==========================================================================
+     9. BOOTSTRAP
+     ========================================================================== */
+  syncModeUI();
+  handleResize();
+  initAssets();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
