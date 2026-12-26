@@ -187,7 +187,7 @@
     font-variant-numeric: tabular-nums;
     color: #00f0ff;
     font-weight: 700;
-    min-width: 40px;
+    min-width: 44px;
     text-align: right;
     font-size: 11.5px;
   }
@@ -307,8 +307,8 @@
         <span id="lbl-layer-count">0 layers</span>
       </div>
       <div class="lab-select-row">
-        <select id="sel-overlay" class="lab-select"></select>
-        <button class="pill-btn compact" id="btn-shuffle">Random Layer</button>
+        <select id="sel-overlay" class="lab-select" aria-label="Select overlay layer"></select>
+        <button class="pill-btn compact" id="btn-shuffle" type="button">Random Layer</button>
       </div>
     </div>
 
@@ -318,8 +318,8 @@
         <label>Reveal Mode</label>
       </div>
       <div class="pill-row">
-        <button class="pill-btn" id="btn-mode-peephole">Peephole</button>
-        <button class="pill-btn" id="btn-mode-trail">Fog Trail</button>
+        <button class="pill-btn" id="btn-mode-peephole" type="button">Peephole</button>
+        <button class="pill-btn" id="btn-mode-fog" type="button">Fog Trail</button>
       </div>
     </div>
 
@@ -329,7 +329,7 @@
         <label for="rng-radius">Radius</label>
         <span class="lab-val" id="val-radius">64px</span>
       </div>
-      <input type="range" id="rng-radius" class="lab-range" min="18" max="140" step="1" value="64" />
+      <input type="range" id="rng-radius" class="lab-range" min="20" max="180" step="1" value="64" />
     </div>
 
     <!-- Edge Softness -->
@@ -347,24 +347,24 @@
         <label for="rng-offset">Touch Offset Y</label>
         <span class="lab-val" id="val-offset">-44px</span>
       </div>
-      <input type="range" id="rng-offset" class="lab-range" min="-90" max="0" step="1" value="-44" />
+      <input type="range" id="rng-offset" class="lab-range" min="-120" max="0" step="1" value="-44" />
     </div>
 
     <!-- Trail Fade Speed (Visible only in Fog Trail mode) -->
     <div class="lab-group hidden" id="group-trail-fade">
       <div class="lab-row">
         <label for="rng-fade">Trail Fade Speed</label>
-        <span class="lab-val" id="val-fade">0.018</span>
+        <span class="lab-val" id="val-fade">0.030</span>
       </div>
-      <input type="range" id="rng-fade" class="lab-range" min="1" max="100" step="1" value="18" />
+      <input type="range" id="rng-fade" class="lab-range" min="5" max="100" step="1" value="30" />
     </div>
 
     <div class="lab-divider"></div>
 
     <!-- Actions -->
     <div class="pill-row">
-      <button class="pill-btn" id="btn-relock">Re-Lock</button>
-      <button class="pill-btn" id="btn-copy">Copy Config</button>
+      <button class="pill-btn" id="btn-relock" type="button">Re-Lock</button>
+      <button class="pill-btn" id="btn-copy" type="button">Copy Config</button>
     </div>
   </aside>
 
@@ -375,39 +375,59 @@
 (() => {
   /* ==========================================================================
      1. CONFIGURATION BLOCK
-        baseImage and every overlay in overlaysFolder should share the exact
-        same pixel dimensions for 1:1 alignment.
+        baseImage and every overlay in overlaysPath should share the exact
+        same pixel dimensions for 1:1 pixel alignment.
      ========================================================================== */
   const CONFIG = {
-    baseImage: 'lost-and-found.png',
-    githubOwner: 'pilferedode',
-    githubRepo: 'PilferedOde',
-    overlaysFolder: 'lost-and-found/overlays',
-    overlaysRelPath: 'overlays',
+    baseImage: "lost-and-found.png",
+    githubRepo: "pilferedode/PilferedOde",
+    overlaysPath: "lost-and-found/overlays",
     fallbackOverlays: [
-      'overlays/layer-001.png',
-      'overlays/layer-002.png'
+      "overlays/layer-001.png",
+      "overlays/layer-002.png"
     ],
-    mode: 'peephole',        // 'peephole' | 'trail'
-    radius: 64,              // CSS pixels (range 18–140)
-    softness: 0.45,          // 0.0 (hard edge) to 1.0 (full feather)
-    touchOffsetY: -44,       // px vertical offset on touch devices (negative = above finger)
-    trailFadeSpeed: 0.018,   // fog recovery rate when mode === 'trail'
-    tripleTapWindowMs: 700   // max ms between 1st and 3rd tap
+    revealMode: "peephole",   // "peephole" | "fog"
+    radius: 64,               // CSS pixels (20–180)
+    edgeSoftness: 45,         // percentage (0–100)
+    touchOffsetY: -44,        // px vertical offset on touch devices (negative = above finger)
+    trailFadeSpeed: 0.03,     // fog recovery rate when revealMode === "fog"
+    tripleTapWindowMs: 700    // max ms between 1st and 3rd tap
   };
 
   /* ==========================================================================
-     2. STATE & CANVAS SETUP
+     2. DOM REFERENCES & CANVAS STATE
      ========================================================================== */
-  const canvas = document.getElementById('stage');
-  const ctx = canvas.getContext('2d');
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
 
-  // Offscreen compositing canvases (matched to imgRect display dimensions)
-  const compCanvas = document.createElement('canvas');
-  const compCtx = compCanvas.getContext('2d');
+  // Offscreen compositing canvases (matched to imgRect display dimensions at dpr)
+  const compCanvas = document.createElement("canvas");
+  const compCtx = compCanvas.getContext("2d");
 
-  const trailCanvas = document.createElement('canvas');
-  const trailCtx = trailCanvas.getContext('2d');
+  const trailCanvas = document.createElement("canvas");
+  const trailCtx = trailCanvas.getContext("2d");
+
+  // Studio Lab DOM elements
+  const titleChip = document.getElementById("title-chip");
+  const labDrawer = document.getElementById("lab-drawer");
+  const labClose = document.getElementById("lab-close");
+  const lblActiveFile = document.getElementById("lbl-active-file");
+  const lblLayerCount = document.getElementById("lbl-layer-count");
+  const selOverlay = document.getElementById("sel-overlay");
+  const btnShuffle = document.getElementById("btn-shuffle");
+  const btnModePeephole = document.getElementById("btn-mode-peephole");
+  const btnModeFog = document.getElementById("btn-mode-fog");
+  const rngRadius = document.getElementById("rng-radius");
+  const valRadius = document.getElementById("val-radius");
+  const rngSoftness = document.getElementById("rng-softness");
+  const valSoftness = document.getElementById("val-softness");
+  const rngOffset = document.getElementById("rng-offset");
+  const valOffset = document.getElementById("val-offset");
+  const groupTrailFade = document.getElementById("group-trail-fade");
+  const rngFade = document.getElementById("rng-fade");
+  const valFade = document.getElementById("val-fade");
+  const btnRelock = document.getElementById("btn-relock");
+  const btnCopy = document.getElementById("btn-copy");
 
   // Viewport & layout state
   let vw = window.innerWidth;
@@ -417,7 +437,7 @@
   // Exact contain rectangle for the artwork in CSS pixels
   let imgRect = { x: 0, y: 0, w: 0, h: 0 };
 
-  // Discovered overlays & image assets
+  // Discovered overlays & loaded image assets
   let discoveredOverlays = [...CONFIG.fallbackOverlays];
   let baseSource = null;
   let overlaySource = null;
@@ -443,18 +463,18 @@
         Used automatically if local relative image files aren't available.
      ========================================================================== */
   function createFallbackBase() {
-    const c = document.createElement('canvas');
+    const c = document.createElement("canvas");
     c.width = 1600;
     c.height = 1000;
-    const g = c.getContext('2d');
+    const g = c.getContext("2d");
 
     // Dark hardwood floor planks
-    g.fillStyle = '#1c1512';
+    g.fillStyle = "#1c1512";
     g.fillRect(0, 0, 1600, 1000);
     for (let y = 0; y < 1000; y += 56) {
-      g.fillStyle = (Math.floor(y / 56) % 2 === 0) ? '#221915' : '#19120f';
+      g.fillStyle = (Math.floor(y / 56) % 2 === 0) ? "#221915" : "#19120f";
       g.fillRect(0, y, 1600, 54);
-      g.strokeStyle = 'rgba(0,0,0,0.45)';
+      g.strokeStyle = "rgba(0,0,0,0.45)";
       g.lineWidth = 2;
       g.beginPath();
       g.moveTo(0, y);
@@ -462,22 +482,22 @@
       g.stroke();
     }
 
-    // Abstract colorful smeared fabric/relics cluster
+    // Abstract colorful smeared relics cluster
     const blobs = [
-      { x: 260, y: 450, rx: 190, ry: 95, rot: -0.4, color: 'rgba(56, 224, 240, 0.78)' },
-      { x: 540, y: 470, rx: 140, ry: 85, rot: 0.25, color: 'rgba(245, 206, 52, 0.85)' },
-      { x: 690, y: 210, rx: 170, ry: 70, rot: -0.2, color: 'rgba(232, 24, 98, 0.82)' },
-      { x: 880, y: 440, rx: 220, ry: 110, rot: 0.35, color: 'rgba(20, 22, 28, 0.88)' },
-      { x: 1160, y: 310, rx: 130, ry: 75, rot: -0.5, color: 'rgba(116, 152, 174, 0.76)' },
-      { x: 1260, y: 690, rx: 165, ry: 100, rot: 0.2, color: 'rgba(245, 247, 250, 0.86)' },
-      { x: 910, y: 790, rx: 180, ry: 75, rot: -0.3, color: 'rgba(240, 244, 248, 0.80)' },
-      { x: 600, y: 790, rx: 160, ry: 60, rot: 0.45, color: 'rgba(46, 212, 232, 0.72)' },
-      { x: 460, y: 690, rx: 95, ry: 45, rot: -0.15, color: 'rgba(242, 32, 148, 0.84)' },
-      { x: 1230, y: 500, rx: 80, ry: 60, rot: 0.1, color: 'rgba(218, 28, 38, 0.82)' }
+      { x: 260, y: 450, rx: 190, ry: 95, rot: -0.4, color: "rgba(56, 224, 240, 0.78)" },
+      { x: 540, y: 470, rx: 140, ry: 85, rot: 0.25, color: "rgba(245, 206, 52, 0.85)" },
+      { x: 690, y: 210, rx: 170, ry: 70, rot: -0.2, color: "rgba(232, 24, 98, 0.82)" },
+      { x: 880, y: 440, rx: 220, ry: 110, rot: 0.35, color: "rgba(20, 22, 28, 0.88)" },
+      { x: 1160, y: 310, rx: 130, ry: 75, rot: -0.5, color: "rgba(116, 152, 174, 0.76)" },
+      { x: 1260, y: 690, rx: 165, ry: 100, rot: 0.2, color: "rgba(245, 247, 250, 0.86)" },
+      { x: 910, y: 790, rx: 180, ry: 75, rot: -0.3, color: "rgba(240, 244, 248, 0.80)" },
+      { x: 600, y: 790, rx: 160, ry: 60, rot: 0.45, color: "rgba(46, 212, 232, 0.72)" },
+      { x: 460, y: 690, rx: 95, ry: 45, rot: -0.15, color: "rgba(242, 32, 148, 0.84)" },
+      { x: 1230, y: 500, rx: 80, ry: 60, rot: 0.1, color: "rgba(218, 28, 38, 0.82)" }
     ];
 
     g.save();
-    g.filter = 'blur(18px)';
+    g.filter = "blur(18px)";
     for (const b of blobs) {
       g.save();
       g.translate(b.x, b.y);
@@ -490,17 +510,15 @@
     }
     g.restore();
 
-    // Crisp "Lost & Found" cardboard box in the upper-right
+    // Crisp "Lost & Found" cardboard box in upper-right
     g.save();
     g.translate(1220, 95);
-    // Box shadow
-    g.fillStyle = 'rgba(0,0,0,0.52)';
+    g.fillStyle = "rgba(0,0,0,0.52)";
     g.beginPath();
     g.ellipse(65, 118, 105, 26, -0.06, 0, Math.PI * 2);
     g.fill();
 
-    // Box interior
-    g.fillStyle = '#6f5c43';
+    g.fillStyle = "#6f5c43";
     g.beginPath();
     g.moveTo(-45, 0);
     g.lineTo(95, -18);
@@ -509,8 +527,7 @@
     g.closePath();
     g.fill();
 
-    // Front face
-    g.fillStyle = '#b99f79';
+    g.fillStyle = "#b99f79";
     g.beginPath();
     g.moveTo(8, 48);
     g.lineTo(148, 30);
@@ -519,8 +536,7 @@
     g.closePath();
     g.fill();
 
-    // Left face
-    g.fillStyle = '#977f5e';
+    g.fillStyle = "#977f5e";
     g.beginPath();
     g.moveTo(-45, 0);
     g.lineTo(8, 48);
@@ -529,17 +545,15 @@
     g.closePath();
     g.fill();
 
-    // Hand-drawn Sharpie "Lost & Found" text
     g.save();
     g.translate(78, 82);
     g.rotate(-0.11);
-    g.fillStyle = '#141414';
+    g.fillStyle = "#141414";
     g.font = 'bold 24px "Comic Sans MS", "Marker Felt", cursive, sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('Lost & Found', 0, 0);
-    // Handle cutout
-    g.fillStyle = '#181410';
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("Lost & Found", 0, 0);
+    g.fillStyle = "#181410";
     g.fillRect(-20, 18, 40, 9);
     g.restore();
     g.restore();
@@ -548,13 +562,12 @@
   }
 
   function createFallbackOverlay(index) {
-    const c = document.createElement('canvas');
+    const c = document.createElement("canvas");
     c.width = 1600;
     c.height = 1000;
-    const g = c.getContext('2d');
+    const g = c.getContext("2d");
 
-    // Overlay 1: vibrant neon-lime (#a4ff6b), Overlay 2: vibrant neon-magenta (#ff5bff)
-    const palette = ['#a4ff6b', '#ff5bff', '#00f0ff', '#ffaa00', '#9d6bff'];
+    const palette = ["#a4ff6b", "#ff5bff", "#00f0ff", "#ffaa00", "#9d6bff"];
     g.fillStyle = palette[index % palette.length];
     g.fillRect(0, 0, 1600, 1000);
     return c;
@@ -576,57 +589,114 @@
   }
 
   /* ==========================================================================
+     4. VIEWPORT RESIZING & CONTAIN LAYOUT
+     ========================================================================== */
+  function getSourceDimensions(src) {
+    if (!src) return { w: 1600, h: 1000 };
+    const w = src.naturalWidth || src.width || 1600;
+    const h = src.naturalHeight || src.height || 1000;
+    return { w, h };
+  }
+
+  function computeImgRect() {
+    const dims = getSourceDimensions(baseSource || overlaySource);
+    const imgAspect = dims.w / dims.h;
+    const viewAspect = vw / Math.max(1, vh);
+
+    let drawW, drawH;
+    if (viewAspect > imgAspect) {
+      drawH = vh;
+      drawW = drawH * imgAspect;
+    } else {
+      drawW = vw;
+      drawH = drawW / imgAspect;
+    }
+
+    imgRect.w = drawW;
+    imgRect.h = drawH;
+    imgRect.x = (vw - drawW) * 0.5;
+    imgRect.y = (vh - drawH) * 0.5;
+
+    // Match offscreen compositing buffers to exact device-pixel artwork size
+    const targetCW = Math.max(1, Math.round(drawW * dpr));
+    const targetCH = Math.max(1, Math.round(drawH * dpr));
+    if (compCanvas.width !== targetCW || compCanvas.height !== targetCH) {
+      compCanvas.width = targetCW;
+      compCanvas.height = targetCH;
+      trailCanvas.width = targetCW;
+      trailCanvas.height = targetCH;
+      trailCtx.clearRect(0, 0, targetCW, targetCH);
+    }
+  }
+
+  function resizeCanvas() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.max(1, Math.round(vw * dpr));
+    canvas.height = Math.max(1, Math.round(vh * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    computeImgRect();
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  /* ==========================================================================
      5. AUTOMATIC GITHUB FOLDER DISCOVERY & ASSET LOADING
      ========================================================================== */
   async function discoverGitHubOverlays() {
-    const apiUrl = `https://api.github.com/repos/${CONFIG.githubOwner}/${CONFIG.githubRepo}/contents/${CONFIG.overlaysFolder}`;
+    const apiUrl = `https://api.github.com/repos/${CONFIG.githubRepo}/contents/${CONFIG.overlaysPath}`;
     try {
-      const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github.v3+json' } });
+      const res = await fetch(apiUrl, {
+        headers: { Accept: "application/vnd.github.v3+json" }
+      });
       if (!res.ok) throw new Error(`GitHub API ${res.status}`);
       const items = await res.json();
-      if (!Array.isArray(items)) throw new Error('Unexpected API payload');
+      if (!Array.isArray(items)) throw new Error("Unexpected API payload");
 
       const imgRegex = /\.(png|jpe?g|webp|gif)$/i;
       const found = items
-        .filter(item => item && item.type === 'file' && imgRegex.test(item.name))
-        .map(item => `${CONFIG.overlaysRelPath}/${encodeURIComponent(item.name)}`);
+        .filter((item) => item && item.type === "file" && imgRegex.test(item.name))
+        .map((item) => `overlays/${encodeURIComponent(item.name)}`);
 
       if (found.length > 0) {
         return found;
       }
     } catch (_) {
-      // Offline, rate-limited, or local file:// — silently fall back
+      // Offline, rate-limited, or local file:// — gracefully fall back
     }
     return [...CONFIG.fallbackOverlays];
   }
 
   function populateOverlayDropdown() {
-    selOverlay.innerHTML = '';
+    selOverlay.innerHTML = "";
     discoveredOverlays.forEach((path, idx) => {
-      const opt = document.createElement('option');
+      const opt = document.createElement("option");
       opt.value = String(idx);
-      const rawName = decodeURIComponent(path.split('/').pop() || path);
+      const rawName = decodeURIComponent(path.split("/").pop() || path);
       opt.textContent = rawName;
       selOverlay.appendChild(opt);
     });
     const count = discoveredOverlays.length;
-    lblLayerCount.textContent = `${count} ${count === 1 ? 'layer' : 'layers'}`;
+    lblLayerCount.textContent = `${count} ${count === 1 ? "layer" : "layers"}`;
+  }
+
+  function clearTrail() {
+    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
 
   async function loadOverlay(index) {
     if (discoveredOverlays.length === 0) return;
     currentOverlayIdx = ((index % discoveredOverlays.length) + discoveredOverlays.length) % discoveredOverlays.length;
     const path = discoveredOverlays[currentOverlayIdx];
-    const displayName = decodeURIComponent(path.split('/').pop() || path);
+    const displayName = decodeURIComponent(path.split("/").pop() || path);
     lblActiveFile.textContent = displayName;
     selOverlay.value = String(currentOverlayIdx);
 
     overlaySource = await loadImageAsset(path, () => createFallbackOverlay(currentOverlayIdx));
     clearTrail();
-  }
-
-  function clearTrail() {
-    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
   }
 
   async function initAssets() {
@@ -664,19 +734,20 @@
   }
 
   function stampTrail(clientX, clientY, isTouch) {
-    if (!isUnlocked || CONFIG.mode !== 'trail') return;
+    if (!isUnlocked || CONFIG.revealMode !== "fog") return;
     const pt = getRevealPoint(clientX, clientY, isTouch);
     const lx = (pt.x - imgRect.x) * dpr;
     const ly = (pt.y - imgRect.y) * dpr;
     const r = CONFIG.radius * dpr;
-    const innerR = r * Math.max(0, 1 - CONFIG.softness);
+    const softnessFrac = Math.max(0, Math.min(1, CONFIG.edgeSoftness / 100));
+    const innerR = r * Math.max(0, 1 - softnessFrac);
 
     const grad = trailCtx.createRadialGradient(lx, ly, innerR, lx, ly, r);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    grad.addColorStop(1, "rgba(255, 255, 255, 0)");
 
     trailCtx.save();
-    trailCtx.globalCompositeOperation = 'source-over';
+    trailCtx.globalCompositeOperation = "source-over";
     trailCtx.fillStyle = grad;
     trailCtx.beginPath();
     trailCtx.arc(lx, ly, r, 0, Math.PI * 2);
@@ -689,22 +760,18 @@
     const now = performance.now();
     const dist = Math.hypot(clientX - lastTapPos.x, clientY - lastTapPos.y);
 
-    // Reset sequence if too far from previous tap
     if (tapTimes.length > 0 && dist > 75) {
       tapTimes = [];
     }
 
     tapTimes.push(now);
     lastTapPos = { x: clientX, y: clientY };
-
-    // Keep only taps inside the configured time window
-    tapTimes = tapTimes.filter(t => now - t <= CONFIG.tripleTapWindowMs);
+    tapTimes = tapTimes.filter((t) => now - t <= CONFIG.tripleTapWindowMs);
 
     if (tapTimes.length >= 3) {
       tapTimes = [];
       isUnlocked = true;
 
-      // Immediately fade in the reveal circle right at the activation spot
       const pt = getRevealPoint(clientX, clientY, isTouch);
       targetX = pt.x;
       targetY = pt.y;
@@ -714,14 +781,14 @@
       pointerIsTouch = isTouch;
       targetAlpha = 1;
 
-      if (CONFIG.mode === 'trail') {
+      if (CONFIG.revealMode === "fog") {
         stampTrail(clientX, clientY, isTouch);
       }
     }
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
-    const isTouch = e.pointerType === 'touch';
+  canvas.addEventListener("pointerdown", (e) => {
+    const isTouch = e.pointerType === "touch";
     pointerIsTouch = isTouch;
 
     if (!isUnlocked) {
@@ -739,17 +806,15 @@
       }
       pointerActive = true;
       targetAlpha = 1;
-      if (CONFIG.mode === 'trail') {
+      if (CONFIG.revealMode === "fog") {
         stampTrail(e.clientX, e.clientY, isTouch);
       }
     }
   });
 
-  canvas.addEventListener('pointermove', (e) => {
-    const isTouch = e.pointerType === 'touch';
+  canvas.addEventListener("pointermove", (e) => {
+    const isTouch = e.pointerType === "touch";
     if (!isUnlocked) return;
-
-    // On touch, only track while finger is down; on mouse, track freely on hover
     if (isTouch && !pointerActive) return;
 
     if (isInsideArtwork(e.clientX, e.clientY)) {
@@ -762,7 +827,7 @@
       }
       pointerActive = true;
       targetAlpha = 1;
-      if (CONFIG.mode === 'trail') {
+      if (CONFIG.revealMode === "fog") {
         stampTrail(e.clientX, e.clientY, isTouch);
       }
     } else if (!isTouch) {
@@ -771,16 +836,16 @@
   });
 
   function handlePointerRelease(e) {
-    if (e.pointerType === 'touch') {
+    if (e.pointerType === "touch") {
       pointerActive = false;
       targetAlpha = 0;
     }
   }
 
-  window.addEventListener('pointerup', handlePointerRelease);
-  window.addEventListener('pointercancel', handlePointerRelease);
-  canvas.addEventListener('pointerleave', (e) => {
-    if (e.pointerType !== 'touch') {
+  window.addEventListener("pointerup", handlePointerRelease);
+  window.addEventListener("pointercancel", handlePointerRelease);
+  canvas.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "touch") {
       pointerActive = false;
       targetAlpha = 0;
     }
@@ -791,7 +856,7 @@
      ========================================================================== */
   function render() {
     // Obsidian background
-    ctx.fillStyle = '#0b0e14';
+    ctx.fillStyle = "#0b0e14";
     ctx.fillRect(0, 0, vw, vh);
 
     if (baseSource && overlaySource && imgRect.w > 0 && imgRect.h > 0) {
@@ -807,24 +872,25 @@
       // 2. Prepare the top overlay on the offscreen compositing canvas
       const cw = compCanvas.width;
       const ch = compCanvas.height;
-      compCtx.globalCompositeOperation = 'source-over';
+      compCtx.globalCompositeOperation = "source-over";
       compCtx.clearRect(0, 0, cw, ch);
       compCtx.drawImage(overlaySource, 0, 0, cw, ch);
 
       // 3. Punch out the reveal mask if unlocked
       if (isUnlocked) {
-        if (CONFIG.mode === 'peephole') {
+        if (CONFIG.revealMode === "peephole") {
           if (loupeAlpha > 0.005) {
             const lx = (smoothX - imgRect.x) * dpr;
             const ly = (smoothY - imgRect.y) * dpr;
             const r = CONFIG.radius * dpr;
-            const innerR = r * Math.max(0, 1 - CONFIG.softness);
+            const softnessFrac = Math.max(0, Math.min(1, CONFIG.edgeSoftness / 100));
+            const innerR = r * Math.max(0, 1 - softnessFrac);
 
             const grad = compCtx.createRadialGradient(lx, ly, innerR, lx, ly, r);
             grad.addColorStop(0, `rgba(0, 0, 0, ${loupeAlpha.toFixed(3)})`);
-            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            grad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
-            compCtx.globalCompositeOperation = 'destination-out';
+            compCtx.globalCompositeOperation = "destination-out";
             compCtx.fillStyle = grad;
             compCtx.beginPath();
             compCtx.arc(lx, ly, r, 0, Math.PI * 2);
@@ -833,13 +899,12 @@
         } else {
           // Fog Trail Mode: gradually fade persistent trail mask back to opaque
           trailCtx.save();
-          trailCtx.globalCompositeOperation = 'destination-out';
+          trailCtx.globalCompositeOperation = "destination-out";
           trailCtx.fillStyle = `rgba(0, 0, 0, ${CONFIG.trailFadeSpeed.toFixed(4)})`;
           trailCtx.fillRect(0, 0, cw, ch);
           trailCtx.restore();
 
-          // Punch out the trail mask from the overlay
-          compCtx.globalCompositeOperation = 'destination-out';
+          compCtx.globalCompositeOperation = "destination-out";
           compCtx.drawImage(trailCanvas, 0, 0, cw, ch);
         }
       }
@@ -852,40 +917,27 @@
   }
 
   /* ==========================================================================
-     8. HIDDEN STUDIO LAB CONTROLS (TRIPLE-CLICK TITLE / 1.5s HOLD / PRESS 'A')
+     8. HIDDEN STUDIO LAB CONTROLS (TRIPLE-CLICK / 1.5s HOLD / 'A' / ?lab=1)
      ========================================================================== */
-  const titleChip = document.getElementById('title-chip');
-  const labDrawer = document.getElementById('lab-drawer');
-  const labClose = document.getElementById('lab-close');
-  const lblActiveFile = document.getElementById('lbl-active-file');
-  const lblLayerCount = document.getElementById('lbl-layer-count');
-  const selOverlay = document.getElementById('sel-overlay');
-  const btnShuffle = document.getElementById('btn-shuffle');
-  const btnModePeephole = document.getElementById('btn-mode-peephole');
-  const btnModeTrail = document.getElementById('btn-mode-trail');
-  const rngRadius = document.getElementById('rng-radius');
-  const valRadius = document.getElementById('val-radius');
-  const rngSoftness = document.getElementById('rng-softness');
-  const valSoftness = document.getElementById('val-softness');
-  const rngOffset = document.getElementById('rng-offset');
-  const valOffset = document.getElementById('val-offset');
-  const groupTrailFade = document.getElementById('group-trail-fade');
-  const rngFade = document.getElementById('rng-fade');
-  const valFade = document.getElementById('val-fade');
-  const btnRelock = document.getElementById('btn-relock');
-  const btnCopy = document.getElementById('btn-copy');
-
   function toggleLab(forceState) {
-    const next = typeof forceState === 'boolean' ? forceState : !labDrawer.classList.contains('open');
-    labDrawer.classList.toggle('open', next);
+    const next = typeof forceState === "boolean" ? forceState : !labDrawer.classList.contains("open");
+    labDrawer.classList.toggle("open", next);
   }
+
+  // URL parameter ?lab=1 support
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("lab") === "1") {
+      toggleLab(true);
+    }
+  } catch (_) {}
 
   // Trigger 1: Triple-click on LOST & FOUND title chip
   let titleClicks = [];
-  titleChip.addEventListener('click', () => {
+  titleChip.addEventListener("click", () => {
     const now = performance.now();
     titleClicks.push(now);
-    titleClicks = titleClicks.filter(t => now - t <= 650);
+    titleClicks = titleClicks.filter((t) => now - t <= 650);
     if (titleClicks.length >= 3) {
       titleClicks = [];
       toggleLab();
@@ -894,32 +946,32 @@
 
   // Trigger 2: 1.5-second long-press on LOST & FOUND title chip (mobile)
   let holdTimer = null;
-  titleChip.addEventListener('pointerdown', () => {
+  titleChip.addEventListener("pointerdown", () => {
     clearTimeout(holdTimer);
     holdTimer = setTimeout(() => {
       toggleLab(true);
     }, 1500);
   });
   const cancelHold = () => clearTimeout(holdTimer);
-  titleChip.addEventListener('pointerup', cancelHold);
-  titleChip.addEventListener('pointerleave', cancelHold);
-  titleChip.addEventListener('pointercancel', cancelHold);
+  titleChip.addEventListener("pointerup", cancelHold);
+  titleChip.addEventListener("pointerleave", cancelHold);
+  titleChip.addEventListener("pointercancel", cancelHold);
 
   // Trigger 3: Press 'A' on keyboard
-  window.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-    if (e.key === 'a' || e.key === 'A') {
+  window.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+    if (e.key === "a" || e.key === "A") {
       toggleLab();
     }
   });
 
-  labClose.addEventListener('click', () => toggleLab(false));
+  labClose.addEventListener("click", () => toggleLab(false));
 
-  selOverlay.addEventListener('change', (e) => {
+  selOverlay.addEventListener("change", (e) => {
     loadOverlay(parseInt(e.target.value, 10));
   });
 
-  btnShuffle.addEventListener('click', () => {
+  btnShuffle.addEventListener("click", () => {
     if (discoveredOverlays.length <= 1) return;
     let nextIdx = currentOverlayIdx;
     while (nextIdx === currentOverlayIdx) {
@@ -929,55 +981,54 @@
   });
 
   function syncModeUI() {
-    const isPeep = CONFIG.mode === 'peephole';
-    btnModePeephole.classList.toggle('active', isPeep);
-    btnModeTrail.classList.toggle('active', !isPeep);
-    groupTrailFade.classList.toggle('hidden', isPeep);
+    const isPeep = CONFIG.revealMode === "peephole";
+    btnModePeephole.classList.toggle("active", isPeep);
+    btnModeFog.classList.toggle("active", !isPeep);
+    groupTrailFade.classList.toggle("hidden", isPeep);
     clearTrail();
   }
 
-  btnModePeephole.addEventListener('click', () => {
-    CONFIG.mode = 'peephole';
+  btnModePeephole.addEventListener("click", () => {
+    CONFIG.revealMode = "peephole";
     syncModeUI();
   });
 
-  btnModeTrail.addEventListener('click', () => {
-    CONFIG.mode = 'trail';
+  btnModeFog.addEventListener("click", () => {
+    CONFIG.revealMode = "fog";
     syncModeUI();
   });
 
   rngRadius.value = String(CONFIG.radius);
   valRadius.textContent = `${CONFIG.radius}px`;
-  rngRadius.addEventListener('input', (e) => {
+  rngRadius.addEventListener("input", (e) => {
     CONFIG.radius = parseInt(e.target.value, 10);
     valRadius.textContent = `${CONFIG.radius}px`;
   });
 
-  rngSoftness.value = String(Math.round(CONFIG.softness * 100));
-  valSoftness.textContent = `${Math.round(CONFIG.softness * 100)}%`;
-  rngSoftness.addEventListener('input', (e) => {
-    const pct = parseInt(e.target.value, 10);
-    CONFIG.softness = pct / 100;
-    valSoftness.textContent = `${pct}%`;
+  rngSoftness.value = String(CONFIG.edgeSoftness);
+  valSoftness.textContent = `${CONFIG.edgeSoftness}%`;
+  rngSoftness.addEventListener("input", (e) => {
+    CONFIG.edgeSoftness = parseInt(e.target.value, 10);
+    valSoftness.textContent = `${CONFIG.edgeSoftness}%`;
   });
 
   rngOffset.value = String(CONFIG.touchOffsetY);
   valOffset.textContent = `${CONFIG.touchOffsetY}px`;
-  rngOffset.addEventListener('input', (e) => {
+  rngOffset.addEventListener("input", (e) => {
     CONFIG.touchOffsetY = parseInt(e.target.value, 10);
     valOffset.textContent = `${CONFIG.touchOffsetY}px`;
   });
 
-  const fadeSliderInit = Math.max(1, Math.min(100, Math.round(CONFIG.trailFadeSpeed * 1000)));
+  const fadeSliderInit = Math.max(5, Math.min(100, Math.round(CONFIG.trailFadeSpeed * 1000)));
   rngFade.value = String(fadeSliderInit);
   valFade.textContent = CONFIG.trailFadeSpeed.toFixed(3);
-  rngFade.addEventListener('input', (e) => {
+  rngFade.addEventListener("input", (e) => {
     const v = parseInt(e.target.value, 10);
     CONFIG.trailFadeSpeed = v / 1000;
     valFade.textContent = CONFIG.trailFadeSpeed.toFixed(3);
   });
 
-  btnRelock.addEventListener('click', () => {
+  btnRelock.addEventListener("click", () => {
     isUnlocked = false;
     pointerActive = false;
     targetAlpha = 0;
@@ -986,25 +1037,27 @@
     clearTrail();
   });
 
-  btnCopy.addEventListener('click', () => {
+  btnCopy.addEventListener("click", () => {
     const jsonText = JSON.stringify(CONFIG, null, 2);
-    const ta = document.createElement('textarea');
+    const ta = document.createElement("textarea");
     ta.value = jsonText;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
     try {
-      document.execCommand('copy');
-      btnCopy.textContent = 'Copied!';
-      btnCopy.classList.add('active');
+      document.execCommand("copy");
+      btnCopy.textContent = "Copied!";
+      btnCopy.classList.add("active");
       setTimeout(() => {
-        btnCopy.textContent = 'Copy Config';
-        btnCopy.classList.remove('active');
+        btnCopy.textContent = "Copy Config";
+        btnCopy.classList.remove("active");
       }, 1400);
     } catch (_) {
-      btnCopy.textContent = 'Copy Failed';
-      setTimeout(() => { btnCopy.textContent = 'Copy Config'; }, 1400);
+      btnCopy.textContent = "Copy Failed";
+      setTimeout(() => {
+        btnCopy.textContent = "Copy Config";
+      }, 1400);
     }
     document.body.removeChild(ta);
   });
@@ -1013,7 +1066,7 @@
      9. BOOTSTRAP
      ========================================================================== */
   syncModeUI();
-  handleResize();
+  resizeCanvas();
   initAssets();
   requestAnimationFrame(render);
 })();
